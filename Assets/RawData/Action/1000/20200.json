@@ -1,0 +1,18 @@
+{
+  "format": "TimelineKit",
+  "version": 2,
+  "type": "GameEditor.ActionEditor.ActionAsset",
+  "data": {"displayName":"20200","length":0.5666667222976685},
+  "tracks": [
+    {
+      "type": "GameFramework.Action.ActionAnimationTrack",
+      "data": {"displayName":"动画轨道","active":true,"isLocked":false,"color":{"r":1.0,"g":1.0,"b":1.0,"a":1.0}},
+      "clips": [
+        {
+          "type": "GameFramework.Action.ActionAnimationClip",
+          "data": {"displayName":"20200","startTime":0.0,"length":0.5666667222976685,"clipType":0,"anim":{"guid":"329322c5d014a0d4aa2394a2de0a1f76","fileId":7400000},"blendIn":0.056666672229766849,"blendOut":0.0}
+        }
+      ]
+    }
+  ]
+}
