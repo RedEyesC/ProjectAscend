@@ -7,8 +7,11 @@ namespace TimelineKit
     [Serializable]
     public abstract class DirectableAsset : IData
     {
-        [NonSerialized] internal DirectableAsset _parent;
-        [SerializeField, HideInInspector] private string displayName;
+        [NonSerialized]
+        internal DirectableAsset _parent;
+
+        [SerializeField, HideInInspector]
+        private string displayName;
 
         public string name
         {

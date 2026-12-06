@@ -6,6 +6,8 @@ namespace TimelineKit
 {
     public static class Prefs
     {
+        public static event Action TimeScaleChanged;
+
         private const int DefaultFrameRate = 30;
         public static readonly string CONFIG_PATH = $"{Application.dataPath}/../ProjectSettings/ActionEditor.txt";
 
@@ -132,6 +134,7 @@ namespace TimelineKit
                 {
                     data.TimeStepMode = value;
                     Save();
+                    TimeScaleChanged?.Invoke();
                 }
             }
         }
@@ -145,6 +148,7 @@ namespace TimelineKit
                 {
                     data.FrameRate = value;
                     Save();
+                    TimeScaleChanged?.Invoke();
                 }
             }
         }
@@ -159,6 +163,7 @@ namespace TimelineKit
                 {
                     data.SnapInterval = interval;
                     Save();
+                    TimeScaleChanged?.Invoke();
                 }
             }
         }

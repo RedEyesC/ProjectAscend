@@ -28,7 +28,8 @@ namespace TimelineKit
                 view.LeftMargin = Styles.ClampLeftMargin(e.mousePosition.x + 2);
                 WillRepaint = true;
             }
-            if (e.rawType == EventType.MouseUp) isResizingLeftMargin = false;
+            if (e.rawType == EventType.MouseUp)
+                isResizingLeftMargin = false;
 
             var searchRect = Rect.MinMaxRect(leftRect.x + 5, leftRect.y + 4, leftRect.xMax - 18, leftRect.y + 19);
             var cancelRect = Rect.MinMaxRect(searchRect.xMax, searchRect.y, leftRect.xMax - 4, searchRect.yMax);
@@ -47,7 +48,8 @@ namespace TimelineKit
 
             var addY = leftRect.y + nextYPos + AddTrackButtonGap;
             var addRect = Rect.MinMaxRect(leftRect.xMin + 10, addY, leftRect.xMax - 10, addY + AddTrackButtonHeight);
-            if (GUI.Button(addRect, Lan.MenuAddTrack)) DrawTrackContextMenu();
+            if (GUI.Button(addRect, Lan.MenuAddTrack))
+                DrawTrackContextMenu();
             GUI.enabled = true;
             GUI.color = Color.white;
         }
@@ -57,7 +59,8 @@ namespace TimelineKit
             var height = Styles.FIRST_TRACK_TOP_MARGIN + AddTrackButtonGap + AddTrackButtonHeight;
             foreach (var track in asset.Tracks)
             {
-                if (!view.IsFilteredOutBySearch(track)) height += track.GetHeight() + Styles.TRACK_MARGINS;
+                if (!view.IsFilteredOutBySearch(track))
+                    height += track.GetHeight() + Styles.TRACK_MARGINS;
             }
             return height;
         }
@@ -70,24 +73,34 @@ namespace TimelineKit
                 var path = new GUIContent(info.MenuPath);
                 if (!asset.IsLocked && asset.CanAddTrackOfType(info.type))
                 {
-                    menu.AddItem(path, false, () =>
-                    {
-                        SelectedObject = asset.AddTrack(info.type);
-                        NotifyTimelineChanged(rebuildPreview: true);
-                    });
+                    menu.AddItem(
+                        path,
+                        false,
+                        () =>
+                        {
+                            SelectedObject = asset.AddTrack(info.type);
+                            NotifyTimelineChanged(rebuildPreview: true);
+                        }
+                    );
                 }
-                else menu.AddDisabledItem(path);
+                else
+                    menu.AddDisabledItem(path);
             }
             menu.AddSeparator("");
             if (!asset.IsLocked && asset.CanAddTrack(_copyTrack))
             {
-                menu.AddItem(new GUIContent(Lan.MenuPasteTrack), false, () =>
-                {
-                    SelectedObject = asset.PasteTrack(_copyTrack);
-                    NotifyTimelineChanged(rebuildPreview: true);
-                });
+                menu.AddItem(
+                    new GUIContent(Lan.MenuPasteTrack),
+                    false,
+                    () =>
+                    {
+                        SelectedObject = asset.PasteTrack(_copyTrack);
+                        NotifyTimelineChanged(rebuildPreview: true);
+                    }
+                );
             }
-            else menu.AddDisabledItem(new GUIContent(Lan.MenuPasteTrack));
+            else
+                menu.AddDisabledItem(new GUIContent(Lan.MenuPasteTrack));
             menu.ShowAsContext();
         }
 
@@ -99,7 +112,8 @@ namespace TimelineKit
             for (int t = 0; t < asset.Tracks.Count; t++)
             {
                 var track = asset.Tracks[t];
-                if (view.IsFilteredOutBySearch(track)) continue;
+                if (view.IsFilteredOutBySearch(track))
+                    continue;
                 var yPos = nextYPos;
 
                 var trackRect = new Rect(10, yPos, leftRect.width - Styles.TRACK_RIGHT_MARGIN - 10, track.GetHeight());
@@ -225,11 +239,16 @@ namespace TimelineKit
                 ConsiderTrackDrop(asset, after ? t + 1 : t, trackRect, after ? trackRect.yMax - 2 : trackRect.y);
             }
         }
+
         private void ConsiderTrackDrop(Asset destination, int index, Rect area, float markerY)
         {
             var e = Event.current;
-            if (mousePosition.y < CenterRect.yMin || mousePosition.y >= TimelineBottom
-                || !area.Contains(e.mousePosition) || !itemDragger.CanDropTrack(destination, index))
+            if (
+                mousePosition.y < CenterRect.yMin
+                || mousePosition.y >= TimelineBottom
+                || !area.Contains(e.mousePosition)
+                || !itemDragger.CanDropTrack(destination, index)
+            )
             {
                 return;
             }

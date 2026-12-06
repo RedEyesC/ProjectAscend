@@ -7,7 +7,9 @@ namespace TimelineKit
         internal event System.Action RepaintRequested;
 
         private DirectableAsset selectedObject;
-        [SerializeField] internal string Snapshot;
+
+        [SerializeField]
+        internal string Snapshot;
 
         public DirectableAsset SelectedObject
         {

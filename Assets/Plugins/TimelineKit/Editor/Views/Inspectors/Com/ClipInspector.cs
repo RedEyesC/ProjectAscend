@@ -67,20 +67,21 @@ namespace TimelineKit
             var _length = action.Length;
             var _out = action.EndTime;
 
-            if (canScale)
-            {
-                GUILayout.Label("IN", GUILayout.Width(30));
-                _in = EditorTools.DelayedTimeField(GUIContent.none, _in, GUILayout.Width(80));
+            GUILayout.Label("IN", GUILayout.Width(30));
+            _in = EditorTools.DelayedTimeField(GUIContent.none, _in, GUILayout.Width(80));
 
+            if (!action.IsSignal)
+            {
                 GUILayout.FlexibleSpace();
                 GUILayout.Label("◄");
-                _length = EditorTools.DelayedTimeField(GUIContent.none, _length, GUILayout.Width(80));
-
-                GUILayout.Label("►");
-                GUILayout.FlexibleSpace();
-
-                GUILayout.Label("OUT", GUILayout.Width(30));
-                _out = EditorTools.DelayedTimeField(GUIContent.none, _out, GUILayout.Width(80));
+                using (new EditorGUI.DisabledScope(!canScale))
+                {
+                    _length = EditorTools.DelayedTimeField(GUIContent.none, _length, GUILayout.Width(80));
+                    GUILayout.Label("►");
+                    GUILayout.FlexibleSpace();
+                    GUILayout.Label("OUT", GUILayout.Width(30));
+                    _out = EditorTools.DelayedTimeField(GUIContent.none, _out, GUILayout.Width(80));
+                }
             }
 
             GUILayout.EndHorizontal();
@@ -102,27 +103,36 @@ namespace TimelineKit
             }
             else
             {
-                GUILayout.Label("IN", GUILayout.Width(30));
-                _in = SliderOnly(_in, 0, action.Parent.EndTime);
-                _out = _in;
+                var maxStart = (nextClip != null ? nextTime : action.Parent.EndTime) - action.Length;
+                _in = SliderOnly(_in, Mathf.Min(previousTime, action.StartTime), Mathf.Max(action.StartTime, maxStart));
+                _out = _in + action.Length;
             }
 
-            if (EditorGUI.EndChangeCheck()
-                && (_in != action.StartTime || _out != action.EndTime || _length != action.Length))
+            if (EditorGUI.EndChangeCheck() && (_in != action.StartTime || _out != action.EndTime || _length != action.Length))
             {
-                if (_length != action.Length)
+                if (!canScale)
                 {
-                    _out = _in + _length;
+                    var maxStart = nextClip != null ? nextTime - action.Length : float.PositiveInfinity;
+                    _in = Mathf.Clamp(
+                        Prefs.SnapTime(_in),
+                        Mathf.Min(previousTime, action.StartTime),
+                        Mathf.Max(action.StartTime, maxStart)
+                    );
+                    action.StartTime = _in;
                 }
-
-                if (_in != action.StartTime) _in = Prefs.SnapTime(_in);
-                if (_out != action.EndTime) _out = Prefs.SnapTime(_out);
-
-                _in = Mathf.Clamp(_in, previousTime, _out);
-                _out = Mathf.Clamp(_out, _in, nextClip != null ? nextTime : float.PositiveInfinity);
-
-                action.StartTime = _in;
-                action.EndTime = _out;
+                else
+                {
+                    if (_length != action.Length)
+                        _out = _in + _length;
+                    if (_in != action.StartTime)
+                        _in = Prefs.SnapTime(_in);
+                    if (_out != action.EndTime)
+                        _out = Prefs.SnapTime(_out);
+                    _in = Mathf.Clamp(_in, previousTime, _out);
+                    _out = Mathf.Clamp(_out, _in, nextClip != null ? nextTime : float.PositiveInfinity);
+                    action.StartTime = _in;
+                    action.EndTime = _out;
+                }
             }
 
             var clipStart = TimelineTime.RoundForComparison(action.StartTime);

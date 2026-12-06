@@ -22,6 +22,9 @@ namespace GameFramework.Interface
         private bool hasGraph;
 
         public bool IsGraphInitialized => hasGraph;
+        public Vector3 DeltaPosition => animator != null ? animator.deltaPosition : Vector3.zero;
+        public Quaternion DeltaRotation => animator != null ? animator.deltaRotation : Quaternion.identity;
+        public bool AllowRootMotion { get; set; } = true;
 
         private void Awake()
         {
@@ -30,7 +33,7 @@ namespace GameFramework.Interface
 
         private void OnAnimatorMove()
         {
-            if (animator != null && animator.applyRootMotion)
+            if (AllowRootMotion && animator != null && animator.applyRootMotion)
             {
                 animator.ApplyBuiltinRootMotion();
             }

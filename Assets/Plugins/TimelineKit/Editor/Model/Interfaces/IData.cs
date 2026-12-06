@@ -1,7 +1,4 @@
 namespace TimelineKit
 {
-    public interface IData
-    {
-        
-    }
+    public interface IData { }
 }

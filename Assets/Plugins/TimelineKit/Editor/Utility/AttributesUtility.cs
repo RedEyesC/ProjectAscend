@@ -6,8 +6,7 @@ namespace TimelineKit
 {
     public static class AttributesUtility
     {
-        private static readonly Dictionary<Type, Dictionary<int, string>> CacheMenuName =
-            new Dictionary<Type, Dictionary<int, string>>();
+        private static readonly Dictionary<Type, Dictionary<int, string>> CacheMenuName = new Dictionary<Type, Dictionary<int, string>>();
 
         public static string GetMenuName(int index, Type type)
         {

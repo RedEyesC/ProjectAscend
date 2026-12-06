@@ -41,6 +41,8 @@ namespace GameLogic
         private GameObject _obj;
 
         private AnimPlayableComponent _animationPlayer;
+        private Action<Vector3, Quaternion, float> rootMotionReceiver;
+
 
         public Transform Root => _rootObj != null ? _rootObj.transform : null;
         public bool IsModelLoaded => _obj != null;
@@ -133,6 +135,7 @@ namespace GameLogic
             }
 
             _animationPlayer = null;
+            rootMotionReceiver = null;
         }
 
         public AnimationResourceStatus RequestAnimation(string clipName)
@@ -186,6 +189,15 @@ namespace GameLogic
         public AnimationPlayResult TryPlayAnimation(string clipName, out AnimPlayableComponent.State state)
         {
             return TryPlayAnimation(clipName, 0f, out state);
+        }
+
+        public void UseAnimationRootMotion(Action<Vector3, Quaternion, float> receiver)
+        {
+            rootMotionReceiver = receiver;
+            if (_obj == null) return;
+            // Enable extraction; the callback below forwards motion to the actor, not this child.
+            foreach (var animator in _obj.GetComponentsInChildren<Animator>(true)) animator.applyRootMotion = true;
+            if (_animationPlayer != null) _animationPlayer.AllowRootMotion = receiver == null;
         }
 
         public AnimPlayableComponent.State PlayActionAnimation(AnimationClip clip, float fadeDuration)
@@ -349,6 +361,7 @@ namespace GameLogic
                 _animationPlayer.Initialize();
             }
 
+            _animationPlayer.AllowRootMotion = rootMotionReceiver == null;
             return _animationPlayer;
         }
 
@@ -362,6 +375,7 @@ namespace GameLogic
             if (_animationPlayer)
             {
                 _animationPlayer.UpdateGraph(elapseSeconds);
+                rootMotionReceiver?.Invoke(_animationPlayer.DeltaPosition, _animationPlayer.DeltaRotation, elapseSeconds);
             }
         }
 

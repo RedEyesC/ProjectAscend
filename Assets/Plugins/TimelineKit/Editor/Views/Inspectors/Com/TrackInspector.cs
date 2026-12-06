@@ -1,6 +1,7 @@
 namespace TimelineKit
 {
-    public abstract class TrackInspector<T> : TrackInspector where T : Track
+    public abstract class TrackInspector<T> : TrackInspector
+        where T : Track
     {
         protected T action => (T)target;
     }

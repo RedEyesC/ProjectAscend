@@ -124,7 +124,6 @@ namespace TimelineKit
         }
     }
 
-
     /// <summary>
     /// 指定类别
     /// </summary>

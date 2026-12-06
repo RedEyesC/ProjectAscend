@@ -32,12 +32,29 @@ namespace TimelineKit
             return float.IsNaN(editedSeconds) || float.IsInfinity(editedSeconds) ? seconds : editedSeconds;
         }
 
+        /// <summary>Displays the current time unit, returning seconds only when the user edits the control.</summary>
+        public static float TimeSlider(GUIContent label, float seconds, float maxSeconds)
+        {
+            maxSeconds = Mathf.Max(0, maxSeconds);
+            EditorGUI.BeginChangeCheck();
+            if (Prefs.DisplayFrames)
+            {
+                var maxFrame = Mathf.Max(0, Mathf.FloorToInt(maxSeconds * Prefs.frameRate));
+                var frame = Mathf.Clamp(Prefs.SecondsToFrames(seconds), 0, maxFrame);
+                var editedFrame = EditorGUILayout.IntSlider(label, frame, 0, maxFrame);
+                var changed = EditorGUI.EndChangeCheck();
+                // Preserve subframe precision when merely switching display units or repainting.
+                return changed && editedFrame != frame ? Prefs.FramesToSeconds(editedFrame) : seconds;
+            }
+
+            var editedSeconds = EditorGUILayout.Slider(label, seconds, 0, maxSeconds);
+            return EditorGUI.EndChangeCheck() ? editedSeconds : seconds;
+        }
+
         internal static List<TypeMetaInfo> GetAttachableTypes(Type baseType, DirectableAsset parent)
         {
             var parentType = parent.GetType();
-            return GetTypeMetaDerivedFrom(baseType)
-                .Where(info => DirectableAsset.CanAttach(info.type, parentType))
-                .ToList();
+            return GetTypeMetaDerivedFrom(baseType).Where(info => DirectableAsset.CanAttach(info.type, parentType)).ToList();
         }
 
         public static void BoldSeparator()
@@ -60,15 +77,13 @@ namespace TimelineKit
             GUI.enabled = true;
             if (GUILayout.Button(Lan.Select, GUILayout.Width(40)))
             {
-                var select_path =
-                    EditorUtility.OpenFilePanel(Lan.SelectFile,
-                        "Assets/", "");
-                if (string.IsNullOrEmpty(select_path)) return str;
+                var select_path = EditorUtility.OpenFilePanel(Lan.SelectFile, "Assets/", "");
+                if (string.IsNullOrEmpty(select_path))
+                    return str;
                 int asset_start_index = select_path.IndexOf("Assets", StringComparison.Ordinal);
                 if (asset_start_index > -1)
                 {
-                    select_path = select_path.Substring(asset_start_index,
-                        select_path.Length - asset_start_index);
+                    select_path = select_path.Substring(asset_start_index, select_path.Length - asset_start_index);
                 }
 
                 str = select_path;
@@ -86,15 +101,13 @@ namespace TimelineKit
             GUI.enabled = true;
             if (GUILayout.Button(Lan.Select, GUILayout.Width(40)))
             {
-                var select_path =
-                    EditorUtility.OpenFolderPanel(Lan.SelectFolder,
-                        "Assets/", "");
-                if (string.IsNullOrEmpty(select_path)) return str;
+                var select_path = EditorUtility.OpenFolderPanel(Lan.SelectFolder, "Assets/", "");
+                if (string.IsNullOrEmpty(select_path))
+                    return str;
                 int asset_start_index = select_path.IndexOf("Assets", StringComparison.Ordinal);
                 if (asset_start_index > -1)
                 {
-                    select_path = select_path.Substring(asset_start_index,
-                        select_path.Length - asset_start_index);
+                    select_path = select_path.Substring(asset_start_index, select_path.Length - asset_start_index);
                 }
 
                 str = select_path;
@@ -110,8 +123,7 @@ namespace TimelineKit
             return Popup<T>(null, prefix, selected, options, GUIOptions);
         }
 
-        public static T Popup<T>(Rect? rect, string prefix, T selected, List<T> options,
-            params GUILayoutOption[] GUIOptions)
+        public static T Popup<T>(Rect? rect, string prefix, T selected, List<T> options, params GUILayoutOption[] GUIOptions)
         {
             var index = 0;
             if (options.Contains(selected))
@@ -175,7 +187,8 @@ namespace TimelineKit
             GUI.enabled = options.Count > 0;
             if (!string.IsNullOrEmpty(prefix))
                 index = EditorGUILayout.Popup(prefix, index, stringedOptions.ToArray(), GUIOptions);
-            else index = EditorGUILayout.Popup(index, stringedOptions.ToArray(), GUIOptions);
+            else
+                index = EditorGUILayout.Popup(index, stringedOptions.ToArray(), GUIOptions);
             GUI.enabled = true;
 
             return index == -1 ? default(T) : options[index];
@@ -199,20 +212,17 @@ namespace TimelineKit
                 var info = new TypeMetaInfo
                 {
                     type = type,
-                    name =
-                        type.GetCustomAttributes(typeof(NameAttribute), true).FirstOrDefault() is NameAttribute nameAtt
-                            ? nameAtt.name
-                            : type.Name.SplitCamelCase()
+                    name = type.GetCustomAttributes(typeof(NameAttribute), true).FirstOrDefault() is NameAttribute nameAtt
+                        ? nameAtt.name
+                        : type.Name.SplitCamelCase(),
                 };
 
-                if (type.GetCustomAttributes(typeof(CategoryAttribute), true).FirstOrDefault() is CategoryAttribute
-                    catAtt)
+                if (type.GetCustomAttributes(typeof(CategoryAttribute), true).FirstOrDefault() is CategoryAttribute catAtt)
                 {
                     info.category = catAtt.category;
                 }
 
-                if (type.GetCustomAttributes(typeof(AttachableAttribute), true).FirstOrDefault() is AttachableAttribute
-                    attachAtt)
+                if (type.GetCustomAttributes(typeof(AttachableAttribute), true).FirstOrDefault() is AttachableAttribute attachAtt)
                 {
                     info.attachableTypes = attachAtt.Types;
                 }
@@ -225,8 +235,7 @@ namespace TimelineKit
             infos = infos.OrderBy(i => i.name).ThenBy(i => i.category).ToList();
             return infos;
         }
-        
-        
+
         /// <summary>
         /// 查找类型的最后子类
         /// </summary>
@@ -245,6 +254,5 @@ namespace TimelineKit
                 }
             }
         }
-        
     }
 }

@@ -7,7 +7,8 @@ namespace TimelineKit
     [Serializable]
     public abstract class Asset : DirectableAsset, IDirector
     {
-        [NonSerialized, HideInInspector] private List<Track> tracks = new List<Track>();
+        [NonSerialized, HideInInspector]
+        private List<Track> tracks = new List<Track>();
 
         public List<Track> Tracks
         {
@@ -15,7 +16,8 @@ namespace TimelineKit
             set => tracks = value;
         }
 
-        [SerializeField] private float length = 5f;
+        [SerializeField]
+        private float length = 5f;
 
         private readonly List<DirectableAsset> orderedItems = new List<DirectableAsset>();
         public IReadOnlyList<DirectableAsset> directables => orderedItems;
@@ -44,8 +46,13 @@ namespace TimelineKit
                 foreach (var clip in track.Clips)
                 {
                     CheckAttachment(clip, track);
-                    if (float.IsNaN(clip.StartTime) || float.IsInfinity(clip.EndTime) || float.IsNaN(clip.EndTime)
-                        || clip.StartTime < 0 || clip.Length < 0)
+                    if (
+                        float.IsNaN(clip.StartTime)
+                        || float.IsInfinity(clip.EndTime)
+                        || float.IsNaN(clip.EndTime)
+                        || clip.StartTime < 0
+                        || clip.Length < 0
+                    )
                     {
                         throw new InvalidOperationException($"Clip '{clip.name}' has an invalid time range.");
                     }

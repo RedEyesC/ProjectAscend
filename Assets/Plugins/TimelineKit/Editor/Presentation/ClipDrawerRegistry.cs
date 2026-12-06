@@ -13,10 +13,12 @@ namespace TimelineKit
         public static ClipDrawer Get(Clip clip)
         {
             var type = clip.GetType();
-            if (Resolved.TryGetValue(type, out var drawer)) return drawer;
+            if (Resolved.TryGetValue(type, out var drawer))
+                return drawer;
             for (var current = type; current != null; current = current.BaseType)
             {
-                if (!Drawers.TryGetValue(current, out drawer)) continue;
+                if (!Drawers.TryGetValue(current, out drawer))
+                    continue;
                 Resolved[type] = drawer;
                 return drawer;
             }
@@ -28,7 +30,8 @@ namespace TimelineKit
             var result = new Dictionary<Type, ClipDrawer>();
             foreach (var type in TypeCache.GetTypesWithAttribute<CustomClipDrawerAttribute>())
             {
-                if (type.IsAbstract || type.ContainsGenericParameters || !typeof(ClipDrawer).IsAssignableFrom(type)) continue;
+                if (type.IsAbstract || type.ContainsGenericParameters || !typeof(ClipDrawer).IsAssignableFrom(type))
+                    continue;
                 var attribute = type.RTGetAttribute<CustomClipDrawerAttribute>(false);
                 if (attribute.ClipType == null || !typeof(Clip).IsAssignableFrom(attribute.ClipType))
                     throw new InvalidOperationException($"Invalid clip drawer target on '{type.FullName}'.");

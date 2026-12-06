@@ -166,7 +166,6 @@ namespace TimelineKit
                     }
                 }
             }
-
             else
             {
                 newValue = DrawValue(fieldType, name, value);
@@ -296,21 +295,27 @@ namespace TimelineKit
             }
             EditorGUI.indentLevel--;
 
-            if (size == oldCount) return collection;
+            if (size == oldCount)
+                return collection;
 
             if (type.IsArray)
             {
                 var resized = Array.CreateInstance(elementType, size);
-                if (collection != null) Array.Copy((Array)collection, resized, Mathf.Min(oldCount, size));
+                if (collection != null)
+                    Array.Copy((Array)collection, resized, Mathf.Min(oldCount, size));
                 return resized;
             }
 
             collection = collection ?? (IList)Activator.CreateInstance(type);
-            while (collection.Count > size) collection.RemoveAt(collection.Count - 1);
+            while (collection.Count > size)
+                collection.RemoveAt(collection.Count - 1);
             while (collection.Count < size)
             {
-                collection.Add(elementType == typeof(string) ? string.Empty
-                    : elementType.IsValueType ? Activator.CreateInstance(elementType) : null);
+                collection.Add(
+                    elementType == typeof(string) ? string.Empty
+                    : elementType.IsValueType ? Activator.CreateInstance(elementType)
+                    : null
+                );
             }
 
             return collection;

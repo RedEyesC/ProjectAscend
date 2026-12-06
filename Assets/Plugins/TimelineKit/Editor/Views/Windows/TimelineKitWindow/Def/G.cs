@@ -56,13 +56,12 @@ namespace TimelineKit
 
             LeftRect = new Rect(0, Styles.TOOLBAR_HEIGHT + Styles.TOP_MARGIN, LeftMargin, viewportHeight + ScrollPos.y);
 
-            CenterRect = new Rect(LeftMargin, Styles.TOP_MARGIN + Styles.TOOLBAR_HEIGHT, centerWidth,
-                viewportHeight + ScrollPos.y);
+            CenterRect = new Rect(LeftMargin, Styles.TOP_MARGIN + Styles.TOOLBAR_HEIGHT, centerWidth, viewportHeight + ScrollPos.y);
         }
 
         #endregion
-        
-        
+
+
         internal bool IsFilteredOutBySearch(DirectableAsset direct)
         {
             if (string.IsNullOrEmpty(SearchString))

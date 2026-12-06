@@ -33,17 +33,24 @@ namespace GameEditor.ActionEditor
                     continue;
                 }
 
-                if (item is ActionAnimationClip animation && animation.Length > 0f && animation.StartTime < timeline.Length
-                    && !string.IsNullOrEmpty(animation.anim.guid))
+                if (
+                    item is ActionAnimationClip animation
+                    && animation.Length > 0f
+                    && animation.StartTime < timeline.Length
+                    && !string.IsNullOrEmpty(animation.anim.guid)
+                )
                 {
-                    animations.Add(new ActionTimelineData.Animation
-                    {
-                        resource = GetAnimationResource(animation.anim),
-                        start = animation.StartTime,
-                        end = animation.EndTime,
-                        speed = animation.playbackSpeed,
-                        offset = animation.clipOffset,
-                    });
+                    animations.Add(
+                        new ActionTimelineData.Animation
+                        {
+                            resource = GetAnimationResource(animation.anim),
+                            start = animation.StartTime,
+                            end = animation.EndTime,
+                            speed = 1f,
+                            offset = 0f,
+                            blendIn = animation.BlendIn,
+                        }
+                    );
                 }
                 else if (item is ActionEventClip clip)
                 {
@@ -57,12 +64,14 @@ namespace GameEditor.ActionEditor
                 }
             }
 
-            return ActionTimelineJson.Write(new ActionTimelineData
-            {
-                duration = timeline.Length,
-                animations = animations.ToArray(),
-                events = events.ToArray(),
-            });
+            return ActionTimelineJson.Write(
+                new ActionTimelineData
+                {
+                    duration = timeline.Length,
+                    animations = animations.ToArray(),
+                    events = events.ToArray(),
+                }
+            );
         }
 
         internal static void Save(string path, string json)
@@ -99,10 +108,15 @@ namespace GameEditor.ActionEditor
         {
             var animation = AssetStorage.Resolve(reference, typeof(AnimationClip)) as AnimationClip;
             string path = AssetDatabase.GetAssetPath(animation);
-            if (animation == null || !path.StartsWith(ResourceRoot + "Anim/", StringComparison.Ordinal)
-                || !AssetDatabase.IsMainAsset(animation))
+            if (
+                animation == null
+                || !path.StartsWith(ResourceRoot + "Anim/", StringComparison.Ordinal)
+                || !AssetDatabase.IsMainAsset(animation)
+            )
             {
-                throw new InvalidOperationException($"Action animation '{path}' must be an AnimationClip asset under Assets/Resource/Anim.");
+                throw new InvalidOperationException(
+                    $"Action animation '{path}' must be an AnimationClip asset under Assets/Resource/Anim."
+                );
             }
 
             return path.Substring(ResourceRoot.Length, path.Length - ResourceRoot.Length - Path.GetExtension(path).Length);

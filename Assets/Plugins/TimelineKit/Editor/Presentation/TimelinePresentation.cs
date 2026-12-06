@@ -7,6 +7,7 @@ namespace TimelineKit
     public sealed class TrackHeightAttribute : Attribute
     {
         public float Height { get; }
+
         public TrackHeightAttribute(float height) => Height = height;
     }
 

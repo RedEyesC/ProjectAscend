@@ -81,7 +81,7 @@ namespace BlackRail.Retargeting
             rootOpen=EditorGUILayout.Foldout(rootOpen,"Root Motion",true);
             if(rootOpen)
             {
-                Field("rootMotion","模式");Field("sourceRoot","Source Root 路径");Field("targetRoot","Target Root 路径");
+                Field("rootMotion","模式");Field("exportUnityRootMotion","导出 Unity Animator Root Motion");Field("preserveRootHeightAndTilt","根高度与倾斜保留为骨骼姿态");Field("sourceRoot","Source Root 路径");Field("targetRoot","Target Root 路径");
                 if(GUILayout.Button("Guess Root From Bone Mappings")) Mutate(()=>RetargetSkeletonUtility.GuessRoot(profile));
                 Field("autoScaleTranslation","按映射骨架高度缩放");Field("translationScale","额外位移比例");Field("horizontal","Horizontal X/Z");Field("vertical","Vertical Y");Field("transferRootRotation","迁移根旋转");
             }
@@ -104,7 +104,8 @@ namespace BlackRail.Retargeting
                 EditorGUILayout.HelpBox("每项 Position / Rotation 相对 Anchor Path，Scale 为目标骨骼局部缩放。先改锚点再重新捕获可保留参考动画中的挂载位置；改数值可手动调整。约束在 IK 后执行，父级运动继续跟随，位置/旋转/缩放均写入最终动画。",MessageType.Info);
             }
             bakeOpen=EditorGUILayout.Foldout(bakeOpen,"批量烘焙",true);
-            if(bakeOpen) {Field("frameRate","Frame Rate");Field("interpolation","插值");Field("outputFolder","Output Folder");}
+            if(bakeOpen) {Field("frameRate","Frame Rate");Field("interpolation","插值");Field("outputFolder","Output Folder");Field("clipExports","逐片段导出名称 / 循环",true);Field("overwriteExistingClips","更新同名动画（保留 GUID）");
+                EditorGUILayout.HelpBox("逐片段设置用于固定文件名和循环方式。更新同名动画会保留已有资源引用；参考姿态、IK 和特殊骨骼修正同时用于预览与导出。",MessageType.Info);}
             if(EditorGUI.EndChangeCheck()) {serialized.ApplyModifiedProperties();ClearPreview();}
             if(bakeOpen && GUILayout.Button("Bake All Clips",GUILayout.Height(30))) Run(BakeAll);
             EditorGUILayout.Space();DrawPreview();
@@ -265,7 +266,9 @@ namespace BlackRail.Retargeting
             serialized.ApplyModifiedProperties();ClearPreview();var paths=new List<string>();
             var clips=profile.clips.Where(c=>c).Distinct().ToArray();if(clips.Length==0) throw new InvalidOperationException("请添加源动画。");
             foreach(var c in clips) {var errors=RetargetSkeletonUtility.Validate(profile,c);if(errors.Count>0) throw new InvalidOperationException(string.Join("\n",errors));}
-            try {foreach(var c in clips) {var output=RetargetBaker.Bake(profile,c);try {paths.Add(RetargetBaker.Save(output,profile.outputFolder));}catch {DestroyImmediate(output);throw;}}}
+            if(profile.overwriteExistingClips && clips.GroupBy(c=>RetargetBaker.GetOutputName(profile,c),StringComparer.OrdinalIgnoreCase).Any(g=>g.Count()>1))
+                throw new InvalidOperationException("多个源片段使用同一导出名称，请检查逐片段导出设置。");
+            try {foreach(var c in clips) {var output=RetargetBaker.Bake(profile,c);try {paths.Add(RetargetBaker.Save(output,profile.outputFolder,profile.overwriteExistingClips));}finally {if(output && !AssetDatabase.Contains(output)) DestroyImmediate(output);}}}
             finally {AssetDatabase.SaveAssets();status="已生成 "+paths.Count+" 个动画。\n"+string.Join("\n",paths.Take(12));}
             if(paths.Count>0) EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<AnimationClip>(paths.Last()));
         }

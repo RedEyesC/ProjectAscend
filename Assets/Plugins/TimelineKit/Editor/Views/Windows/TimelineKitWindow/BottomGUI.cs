@@ -118,9 +118,7 @@ namespace TimelineKit
         {
             const float minViewTime = 0.25f;
 
-            timeMin = preserveTimeMax
-                ? Mathf.Clamp(timeMin, 0, Mathf.Max(0, timeMax - minViewTime))
-                : Mathf.Max(0, timeMin);
+            timeMin = preserveTimeMax ? Mathf.Clamp(timeMin, 0, Mathf.Max(0, timeMax - minViewTime)) : Mathf.Max(0, timeMin);
 
             viewTimeRange = new Vector2(timeMin, Mathf.Max(timeMax, timeMin + minViewTime));
             if (assetSource != null)

@@ -1,4 +1,5 @@
 using TimelineKit;
+using UnityEditor;
 using UnityEngine;
 
 namespace GameFramework.Action
@@ -10,19 +11,27 @@ namespace GameFramework.Action
 
         public override void OnInspectorGUI()
         {
-            var previousAnim = action.anim;
             base.OnInspectorGUI();
+            ShowBlendingControls();
+        }
 
-            var anim = action.anim;
-            if (anim.guid == previousAnim.guid && anim.fileId == previousAnim.fileId)
-            {
-                return;
-            }
+        private void ShowBlendingControls()
+        {
+            var blendIn = EditorTools.TimeSlider(
+                new GUIContent("Blend In", "片段起点的淡入时长"),
+                action.BlendIn,
+                Mathf.Max(0, action.Length - action.BlendOut)
+            );
+            if (blendIn != action.BlendIn)
+                action.BlendIn = blendIn;
 
-            if (AssetStorage.Resolve(anim, typeof(AnimationClip)) is AnimationClip animation)
-            {
-                action.EndTime = action.StartTime + animation.length;
-            }
+            var blendOut = EditorTools.TimeSlider(
+                new GUIContent("Blend Out", "片段终点的淡出时长"),
+                action.BlendOut,
+                Mathf.Max(0, action.Length - action.BlendIn)
+            );
+            if (blendOut != action.BlendOut)
+                action.BlendOut = blendOut;
         }
     }
 }

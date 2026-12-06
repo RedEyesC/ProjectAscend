@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace GameLogic
 {
@@ -6,9 +6,9 @@ namespace GameLogic
     {
         protected override void Init()
         {
-            AddComponent(new ControlComponent());
+            // Sample input in Control.BeforeUpdate; advance the action clock before Control selects transitions.
             AddComponent(new ActionComponent());
-            AddComponent(new MovementComponent(4f));
+            AddComponent(new ControlComponent());
             AddComponent(new CameraFollowComponent(15f, 35f, new Vector3(25f, 0f, 0f), new Vector3(0f, 0.5f, 0f)));
             AddComponent(new DisplayComponent(BodyType.Role));
         }

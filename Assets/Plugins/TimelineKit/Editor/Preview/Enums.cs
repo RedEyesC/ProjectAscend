@@ -14,5 +14,4 @@ namespace TimelineKit
         PlayingForwards,
         PlayingBackwards,
     }
-
 }

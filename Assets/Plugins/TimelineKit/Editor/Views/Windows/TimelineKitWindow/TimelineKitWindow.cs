@@ -21,12 +21,14 @@ namespace TimelineKit
         [SerializeField]
         internal bool isLocked;
 
-        [NonSerialized] public Asset asset;
+        [NonSerialized]
+        public Asset asset;
 
         [SerializeField]
         public UnityEngine.Object assetSource;
 
-        [SerializeField] private GameObject previewTarget;
+        [SerializeField]
+        private GameObject previewTarget;
         private InspectorPreviewAsset inspectorSelection;
         private string appliedSnapshot;
         private bool editPending;
@@ -52,7 +54,8 @@ namespace TimelineKit
             if (!(selection is Clip clip) || !selectedClips.Contains(clip))
             {
                 selectedClips.Clear();
-                if (selection is Clip single) selectedClips.Add(single);
+                if (selection is Clip single)
+                    selectedClips.Add(single);
             }
 
             inspectorSelection.SelectedObject = selection;
@@ -66,7 +69,7 @@ namespace TimelineKit
             typeof(AnimationWindow),
             typeof(EditorWindow).Assembly.GetType("UnityEditor.ProjectBrowser"),
             typeof(EditorWindow).Assembly.GetType("UnityEditor.ConsoleWindow"),
-            typeof(SceneView)
+            typeof(SceneView),
         };
 
         [MenuItem("Window/TimelineKit")]
@@ -89,7 +92,8 @@ namespace TimelineKit
             }
             else if (!window.TryOpenAsset(source))
             {
-                if (existingWindow == null) window.Close();
+                if (existingWindow == null)
+                    window.Close();
                 return false;
             }
 
@@ -98,20 +102,20 @@ namespace TimelineKit
             return true;
         }
 
-        private static TWindow CreateDockedWindow<TWindow>() where TWindow : TimelineKitWindow
+        private static TWindow CreateDockedWindow<TWindow>()
+            where TWindow : TimelineKitWindow
         {
-            var dockedTabTypes = Resources.FindObjectsOfTypeAll<EditorWindow>()
+            var dockedTabTypes = Resources
+                .FindObjectsOfTypeAll<EditorWindow>()
                 .Where(window => window.docked)
                 .Select(window => window.GetType())
                 .ToArray();
-            var dockTargets = PreferredDockTabs.Where(dockedTabTypes.Contains)
-                .Concat(dockedTabTypes)
-                .Distinct()
-                .ToArray();
+            var dockTargets = PreferredDockTabs.Where(dockedTabTypes.Contains).Concat(dockedTabTypes).Distinct().ToArray();
             return CreateWindow<TWindow>(dockTargets);
         }
 
-        private static TWindow FindWindow<TWindow>() where TWindow : TimelineKitWindow =>
+        private static TWindow FindWindow<TWindow>()
+            where TWindow : TimelineKitWindow =>
             Resources.FindObjectsOfTypeAll<TWindow>().FirstOrDefault(window => window.GetType() == typeof(TWindow));
 
         public static void CloseWindow()
@@ -131,6 +135,7 @@ namespace TimelineKit
 
         void OnEnable()
         {
+            Prefs.TimeScaleChanged += Repaint;
             Styles.Load();
             view.LeftMargin = Styles.LEFT_MARGIN;
             inspectorSelection = CreateInstance<InspectorPreviewAsset>();
@@ -162,6 +167,7 @@ namespace TimelineKit
 
         void OnDisable()
         {
+            Prefs.TimeScaleChanged -= Repaint;
             EditorSceneManager.sceneSaving -= OnWillSaveScene;
 
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
@@ -223,7 +229,12 @@ namespace TimelineKit
                 else
                 {
                     CommitEdits();
-                    if (assetDirty && !itemDragger.IsDragging && Prefs.autoSaveSeconds > 0 && EditorApplication.timeSinceStartup >= nextAutoSave)
+                    if (
+                        assetDirty
+                        && !itemDragger.IsDragging
+                        && Prefs.autoSaveSeconds > 0
+                        && EditorApplication.timeSinceStartup >= nextAutoSave
+                    )
                     {
                         nextAutoSave = EditorApplication.timeSinceStartup + Prefs.autoSaveSeconds;
                         TrySaveCurrentAsset();
@@ -379,8 +390,7 @@ namespace TimelineKit
 
         protected virtual Type AssetType => typeof(Asset);
 
-        protected virtual Asset LoadAssetFromSource(UnityEngine.Object source) =>
-            CreateAssetStorage().Load(source, AssetType);
+        protected virtual Asset LoadAssetFromSource(UnityEngine.Object source) => CreateAssetStorage().Load(source, AssetType);
 
         protected virtual void SaveCurrentAsset() => CreateAssetStorage().Save(asset, assetSource);
 
@@ -497,17 +507,17 @@ namespace TimelineKit
 
         protected virtual GameObject FindPreviewTarget() => null;
 
-        protected virtual AnimationClip ResolvePreviewAnimation(string path) =>
-            AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        protected virtual AnimationClip ResolvePreviewAnimation(string path) => AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
 
         protected virtual void OnPreviewSignal(Clip signal, bool reverse) { }
 
         private void RebuildPlayer()
         {
             Stop(true);
-            player = new AssetPlayer(asset, new PreviewContext(
-                () => previewTarget != null ? previewTarget : FindPreviewTarget(),
-                ResolvePreviewAnimation));
+            player = new AssetPlayer(
+                asset,
+                new PreviewContext(() => previewTarget != null ? previewTarget : FindPreviewTarget(), ResolvePreviewAnimation)
+            );
             player.SignalCrossed += OnPreviewSignal;
 
             SetTimelineSelection(asset);
@@ -588,7 +598,8 @@ namespace TimelineKit
                 {
                     if (itemDragger.IsDragging)
                     {
-                        if (itemDragger.Cancel()) NotifyTimelineChanged();
+                        if (itemDragger.Cancel())
+                            NotifyTimelineChanged();
                         ReleaseItemDragControl();
                     }
                     else if (multiSelectStartPos.HasValue)
@@ -636,6 +647,7 @@ namespace TimelineKit
         private float ViewTime => ViewTimeMax - ViewTimeMin;
 
         private float TimeToPos(float time) => view.CenterRect.TimeToPos(viewTimeRange, time);
+
         private float PosToTime(float pos) => view.CenterRect.PosToTime(viewTimeRange, pos);
 
         private bool sortClips = true;
@@ -707,7 +719,7 @@ namespace TimelineKit
                 timelineVerticalScrollbar = new GUIStyle(GUI.skin.verticalScrollbar)
                 {
                     fixedWidth = Styles.VERTICAL_SCROLLBAR_WIDTH,
-                    margin = new RectOffset()
+                    margin = new RectOffset(),
                 };
             }
 
@@ -753,8 +765,14 @@ namespace TimelineKit
             }
 
             var changed = itemDragger.UpdateClips(
-                PosToTime(mousePosition.x), !e.control, e.shift, Prefs.magnetSnapping && !e.control, MagnetTolerance);
-            if (changed) NotifyTimelineChanged();
+                PosToTime(mousePosition.x),
+                !e.control,
+                e.shift,
+                Prefs.magnetSnapping && !e.control,
+                MagnetTolerance
+            );
+            if (changed)
+                NotifyTimelineChanged();
             e.Use();
         }
 
@@ -772,7 +790,8 @@ namespace TimelineKit
 
             itemDragger.Reset();
             ReleaseItemDragControl();
-            if (e.type != EventType.Used) e.Use();
+            if (e.type != EventType.Used)
+                e.Use();
         }
 
         private void CaptureItemDragControl()
@@ -783,7 +802,8 @@ namespace TimelineKit
 
         private void ReleaseItemDragControl()
         {
-            if (GUIUtility.hotControl == itemDragControl) GUIUtility.hotControl = 0;
+            if (GUIUtility.hotControl == itemDragControl)
+                GUIUtility.hotControl = 0;
             WillRepaint = true;
         }
 
@@ -791,9 +811,11 @@ namespace TimelineKit
         {
             IEnumerable<Clip> items =
                 type == ItemDragType.Position || type == ItemDragType.ScaleStart || type == ItemDragType.ScaleEnd
-                    ? selectedClips : new[] { clip };
+                    ? selectedClips
+                    : new[] { clip };
             itemDragger.BeginClips(type, clip, items, asset, PosToTime(mousePosition.x), player.CurrentTime);
-            CaptureItemDragControl();
+            if (itemDragger.IsDragging)
+                CaptureItemDragControl();
         }
 
         private void SelectClip(Clip clip, bool toggle)
@@ -804,7 +826,8 @@ namespace TimelineKit
                 return;
             }
 
-            if (toggle) selectedClips.Add(clip);
+            if (toggle)
+                selectedClips.Add(clip);
             SelectedObject = clip;
         }
 
@@ -815,15 +838,20 @@ namespace TimelineKit
                 var start = multiSelectStartPos.Value;
                 if ((start - e.mousePosition).sqrMagnitude > 100)
                 {
-                    var area = Rect.MinMaxRect(Mathf.Min(start.x, e.mousePosition.x), Mathf.Min(start.y, e.mousePosition.y),
-                        Mathf.Max(start.x, e.mousePosition.x), Mathf.Max(start.y, e.mousePosition.y));
+                    var area = Rect.MinMaxRect(
+                        Mathf.Min(start.x, e.mousePosition.x),
+                        Mathf.Min(start.y, e.mousePosition.y),
+                        Mathf.Max(start.x, e.mousePosition.x),
+                        Mathf.Max(start.y, e.mousePosition.y)
+                    );
                     marqueeHits.Clear();
                     foreach (var pair in clipWrappers)
                     {
                         if (!pair.Key.IsLocked && pair.Value.rect.width > 0 && area.Overlaps(pair.Value.rect))
                         {
                             marqueeHits.Add(pair.Key);
-                            if (e.type == EventType.Repaint) DrawClipSelection(pair.Value.rect);
+                            if (e.type == EventType.Repaint)
+                                DrawClipSelection(pair.Value.rect);
                         }
                     }
 
@@ -845,7 +873,8 @@ namespace TimelineKit
                 {
                     multiSelectStartPos = null;
                     ReleaseItemDragControl();
-                    if (e.type != EventType.Used) e.Use();
+                    if (e.type != EventType.Used)
+                        e.Use();
                 }
 
                 return;
@@ -862,13 +891,16 @@ namespace TimelineKit
 
         private void DrawSelectionHandles(Event e)
         {
-            if (selectedClips.Count < 2)
+            if (selectedClips.Count < 2 || selectedClips.Any(clip => !clip.IsLocked && !clip.IsSignal && !clip.CanResize))
             {
                 return;
             }
 
-            var rects = selectedClips.Where(clip => !clip.IsLocked && clipWrappers.ContainsKey(clip))
-                .Select(clip => clipWrappers[clip].rect).Where(rect => rect.width > 0).ToArray();
+            var rects = selectedClips
+                .Where(clip => !clip.IsLocked && clipWrappers.ContainsKey(clip))
+                .Select(clip => clipWrappers[clip].rect)
+                .Where(rect => rect.width > 0)
+                .ToArray();
             if (rects.Length < 2)
             {
                 return;
@@ -882,11 +914,17 @@ namespace TimelineKit
             var color = isProSkin ? new Color(0.7f, 0.7f, 0.7f) : Color.grey;
             EditorGUI.DrawRect(left, color);
             EditorGUI.DrawRect(right, color);
-            if (e.type == EventType.MouseDown && e.button == 0 && GUIUtility.hotControl == 0
-                && (left.Contains(e.mousePosition) || right.Contains(e.mousePosition)))
+            if (
+                e.type == EventType.MouseDown
+                && e.button == 0
+                && GUIUtility.hotControl == 0
+                && (left.Contains(e.mousePosition) || right.Contains(e.mousePosition))
+            )
             {
-                BeginClipDrag(left.Contains(e.mousePosition) ? ItemDragType.ScaleStart : ItemDragType.ScaleEnd,
-                    selectedClips.First(clip => !clip.IsLocked && clip.Parent != null));
+                BeginClipDrag(
+                    left.Contains(e.mousePosition) ? ItemDragType.ScaleStart : ItemDragType.ScaleEnd,
+                    selectedClips.First(clip => !clip.IsLocked && clip.Parent != null)
+                );
                 e.Use();
             }
         }
@@ -970,7 +1008,8 @@ namespace TimelineKit
             var ruler = view.TopMiddleRect;
             var control = GUIUtility.GetControlID(FocusType.Passive, ruler);
             var overPlayhead = IsTimeVisible(player.CurrentTime) && PlayheadRect(ruler).Contains(mousePosition);
-            var overEndHandle = IsTimeVisible(asset.Length) && !overPlayhead && DurationHandleRect(ruler).ExpandBy(4, 0).Contains(mousePosition);
+            var overEndHandle =
+                IsTimeVisible(asset.Length) && !overPlayhead && DurationHandleRect(ruler).ExpandBy(4, 0).Contains(mousePosition);
             var movesEnd = GUIUtility.hotControl == control ? isMovingEndCarret : overEndHandle;
             EditorGUIUtility.AddCursorRect(ruler, movesEnd ? MouseCursor.MoveArrow : MouseCursor.Arrow);
 
@@ -990,11 +1029,15 @@ namespace TimelineKit
                 else if (e.button == 1 && overEndHandle)
                 {
                     var menu = new GenericMenu();
-                    menu.AddItem(new GUIContent("Set To Last Clip Time"), false, () =>
-                    {
-                        var clips = asset.Tracks.SelectMany(track => track.Clips);
-                        SetSequenceLength(clips.Select(clip => clip.EndTime).DefaultIfEmpty(asset.Length).Max());
-                    });
+                    menu.AddItem(
+                        new GUIContent("Set To Last Clip Time"),
+                        false,
+                        () =>
+                        {
+                            var clips = asset.Tracks.SelectMany(track => track.Clips);
+                            SetSequenceLength(clips.Select(clip => clip.EndTime).DefaultIfEmpty(asset.Length).Max());
+                        }
+                    );
                     menu.ShowAsContext();
                     e.Use();
                 }
@@ -1012,7 +1055,8 @@ namespace TimelineKit
                 {
                     if (e.type == EventType.MouseDrag)
                     {
-                        var snapped = Prefs.magnetSnapping && !e.control ? ItemDragger.FindSnap(time, durationSnapTimes, MagnetTolerance) : null;
+                        var snapped =
+                            Prefs.magnetSnapping && !e.control ? ItemDragger.FindSnap(time, durationSnapTimes, MagnetTolerance) : null;
                         SetSequenceLength(snapped ?? time);
                     }
                 }
@@ -1082,11 +1126,7 @@ namespace TimelineKit
             if (e.alt && !e.shift && e.button == 1)
             {
                 AddCursorRect(CenterRect, MouseCursor.Zoom);
-                if (
-                    e.type == EventType.MouseDrag
-                    || e.type == EventType.MouseDown
-                    || e.type == EventType.MouseUp
-                )
+                if (e.type == EventType.MouseDrag || e.type == EventType.MouseDown || e.type == EventType.MouseUp)
                 {
                     var focalTime = PosToTime(mousePosition.x);
                     ZoomTimeRange(1f - e.delta.x * 0.01f, focalTime);
@@ -1147,8 +1187,10 @@ namespace TimelineKit
 
             selectedClips.RemoveAll(clip => !clips.Contains(clip));
 
-            if (SelectedObject is Clip clip && !clips.Contains(clip)
-                || SelectedObject is Track track && (track.Parent != asset || !asset.Tracks.Contains(track)))
+            if (
+                SelectedObject is Clip clip && !clips.Contains(clip)
+                || SelectedObject is Track track && (track.Parent != asset || !asset.Tracks.Contains(track))
+            )
             {
                 SetTimelineSelection(asset);
             }
@@ -1190,7 +1232,8 @@ namespace TimelineKit
             }
 
             GUI.BeginGroup(centerRect);
-            if (e.type == EventType.MouseDown) DrawSelectionHandles(e);
+            if (e.type == EventType.MouseDown)
+                DrawSelectionHandles(e);
 
             var nextYPos = Styles.FIRST_TRACK_TOP_MARGIN;
 
@@ -1198,7 +1241,8 @@ namespace TimelineKit
 
             foreach (var track in asset.Tracks)
             {
-                if (!view.IsFilteredOutBySearch(track)) ShowTrackArea(track, e, ref nextYPos);
+                if (!view.IsFilteredOutBySearch(track))
+                    ShowTrackArea(track, e, ref nextYPos);
             }
 
             EndWindows();
@@ -1210,7 +1254,8 @@ namespace TimelineKit
             }
 
             //片段多选
-            if (e.type == EventType.Repaint) DrawSelectionHandles(e);
+            if (e.type == EventType.Repaint)
+                DrawSelectionHandles(e);
             DoMultiSelection(e);
 
             GUI.EndGroup();
@@ -1235,7 +1280,6 @@ namespace TimelineKit
                 GUI.Box(darkRect, string.Empty, (GUIStyle)"TextField");
                 GUI.color = Color.white;
             }
-
         }
 
         private bool IsTrackSelected(Track track) => ReferenceEquals(SelectedObject, track) || track == itemDragger.ActiveTrack;
@@ -1256,23 +1300,14 @@ namespace TimelineKit
             var trackColor = IsTrackSelected(track) ? Styles.TrackLaneSelection : Color.black.WithAlpha(isProSkin ? 0.06f : 0.1f);
             EditorGUI.DrawRect(trackPosRect, trackColor);
             Handles.color = ColorUtility.Grey(isProSkin ? 0.15f : 0.4f);
-            Handles.DrawLine(
-                new Vector2(TimeToPos(ViewTimeMin), trackPosRect.y + 1),
-                new Vector2(trackPosRect.xMax, trackPosRect.y + 1)
-            );
-            Handles.DrawLine(
-                new Vector2(TimeToPos(ViewTimeMin), trackPosRect.yMax),
-                new Vector2(trackPosRect.xMax, trackPosRect.yMax)
-            );
+            Handles.DrawLine(new Vector2(TimeToPos(ViewTimeMin), trackPosRect.y + 1), new Vector2(trackPosRect.xMax, trackPosRect.y + 1));
+            Handles.DrawLine(new Vector2(TimeToPos(ViewTimeMin), trackPosRect.yMax), new Vector2(trackPosRect.xMax, trackPosRect.yMax));
 
             Handles.color = Color.white;
             if (ViewTimeMin < 0)
             {
                 //just visual clarity
-                GUI.Box(
-                    Rect.MinMaxRect(TimeToPos(ViewTimeMin), trackPosRect.yMin, TimeToPos(0), trackPosRect.yMax),
-                    string.Empty
-                );
+                GUI.Box(Rect.MinMaxRect(TimeToPos(ViewTimeMin), trackPosRect.yMin, TimeToPos(0), trackPosRect.yMax), string.Empty);
             }
 
             // Debug.Log($"track.parent={track.parent}");
@@ -1445,7 +1480,8 @@ namespace TimelineKit
                         {
                             foreach (var selected in selectedClips.ToArray())
                             {
-                                if (!selected.IsLocked) selected.Parent.DeleteAction(selected);
+                                if (!selected.IsLocked)
+                                    selected.Parent.DeleteAction(selected);
                             }
 
                             NotifyTimelineChanged(rebuildPreview: true);
@@ -1475,38 +1511,6 @@ namespace TimelineKit
                         NotifyTimelineChanged(rebuildPreview: true);
                     }
                 );
-
-                if (action is ISubClipContainable subContainable && subContainable.SubClipLength > 0)
-                {
-                    menu.AddSeparator("");
-                    menu.AddItem(
-                        new GUIContent(Lan.MatchPreviousLoop),
-                        false,
-                        () =>
-                        {
-                            action.TryMatchPreviousSubClipLoop();
-                            NotifyTimelineChanged();
-                        }
-                    );
-                    menu.AddItem(
-                        new GUIContent(Lan.MatchClipLength),
-                        false,
-                        () =>
-                        {
-                            action.TryMatchSubClipLength();
-                            NotifyTimelineChanged();
-                        }
-                    );
-                    menu.AddItem(
-                        new GUIContent(Lan.MatchNextLoop),
-                        false,
-                        () =>
-                        {
-                            action.TryMatchNexSubClipLoop();
-                            NotifyTimelineChanged();
-                        }
-                    );
-                }
 
                 menu.AddSeparator("/");
 
@@ -1603,16 +1607,6 @@ namespace TimelineKit
                 }
 
                 ClipDrawerRegistry.Get(action).Draw(action, wholeRect);
-                if (action is ISubClipContainable subClip)
-                {
-                    DrawTools.DrawLoopedLines(
-                        wholeRect,
-                        subClip.SubClipLength / subClip.SubClipSpeed,
-                        action.Length,
-                        subClip.SubClipOffset
-                    );
-                }
-
                 ShowClipBlockColor(wholeRect);
 
                 if (canTrim && e.type == EventType.Repaint && !action.IsLocked && !editor.itemDragger.IsDragging)
@@ -1624,14 +1618,15 @@ namespace TimelineKit
                         EditorGUI.DrawRect(right, hover);
                 }
 
-                if (e.type == EventType.MouseDown && e.button == 0 && GUIUtility.hotControl == 0
-                    && wholeRect.Contains(e.mousePosition))
+                if (e.type == EventType.MouseDown && e.button == 0 && GUIUtility.hotControl == 0 && wholeRect.Contains(e.mousePosition))
                 {
                     var inEdge = left.Contains(e.mousePosition);
                     var outEdge = right.Contains(e.mousePosition);
                     var type = ItemDragType.Position;
-                    if (canTrim && inEdge) type = ItemDragType.TrimStart;
-                    else if (canTrim && outEdge) type = ItemDragType.TrimEnd;
+                    if (canTrim && inEdge)
+                        type = ItemDragType.TrimStart;
+                    else if (canTrim && outEdge)
+                        type = ItemDragType.TrimEnd;
 
                     var toggle = e.control && type == ItemDragType.Position;
                     editor.SelectClip(action, toggle);

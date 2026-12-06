@@ -14,8 +14,7 @@ namespace GameFramework.Action
         public override void SetTarget(DirectableAsset target)
         {
             base.SetTarget(target);
-            animation = AssetStorage.Resolve(clip.anim, typeof(AnimationClip)) as AnimationClip;
-            clip.SetResolvedSourceLength(animation?.length);
+            animation = clip.Animation;
             bindings.Clear();
             if (animation != null)
             {
@@ -28,16 +27,8 @@ namespace GameFramework.Action
         {
             if (animation != null && Context.Time >= clip.StartTime && Context.Time <= clip.EndTime)
             {
-                Context.QueueAnimation(animation, SampleTime(0), SampleTime(time), bindings);
+                Context.QueueAnimation(animation, 0, Mathf.Clamp(time, 0, animation.length), bindings);
             }
-        }
-
-        private float SampleTime(float localTime)
-        {
-            var time = clip.SubClipOffset + localTime * clip.SubClipSpeed;
-            return animation.isLooping && animation.length > 0
-                ? Mathf.Repeat(time, animation.length)
-                : Mathf.Clamp(time, 0, animation.length);
         }
     }
 }

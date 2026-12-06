@@ -199,12 +199,20 @@ namespace BlackRail.Retargeting
     }
     public static class RetargetBaker
     {
+        public static string GetOutputName(RetargetProfile profile,AnimationClip source)
+        {
+            var entry=profile.clipExports.FirstOrDefault(e=>e.clip==source);
+            string name=entry!=null && !string.IsNullOrWhiteSpace(entry.outputName)
+                ? entry.outputName.Trim() : source.name+"_"+profile.targetModel.name;
+            foreach(char c in Path.GetInvalidFileNameChars()) name=name.Replace(c,'_');
+            return name;
+        }
         public static AnimationClip Bake(RetargetProfile profile,AnimationClip source, bool showProgress=true)
         {
             var errors=RetargetSkeletonUtility.Validate(profile,source);
             if(!source) errors.Add("源动画为空。");
             if(errors.Count>0) throw new InvalidOperationException(string.Join("\n",errors));
-            var output=new AnimationClip {name=source.name+"_"+profile.targetModel.name,frameRate=profile.frameRate};
+            var output=new AnimationClip {name=GetOutputName(profile,source),frameRate=profile.frameRate};
             try
             {
                 using(var ctx=new RetargetContext(profile))
@@ -236,7 +244,11 @@ namespace BlackRail.Retargeting
                 }
                 var settings=AnimationUtility.GetAnimationClipSettings(source);
                 settings.startTime=0;settings.stopTime=source.length;
+                var export=profile.clipExports.FirstOrDefault(e=>e.clip==source);
+                if(export!=null && export.overrideLoop) settings.loopTime=export.loopTime;
                 AnimationUtility.SetAnimationClipSettings(output,settings);
+                if(profile.exportUnityRootMotion && profile.rootMotion==RootMotionMode.Transfer)
+                    RetargetRootMotionUtility.Convert(output,profile.targetRoot,profile.preserveRootHeightAndTilt);
                 // Quaternion hemisphere continuity was enforced before writing all four synchronized curves.
                 return output;
             }
@@ -255,6 +267,10 @@ namespace BlackRail.Retargeting
         }
         public static string Save(AnimationClip clip,string folder)
         {
+            return Save(clip,folder,false);
+        }
+        public static string Save(AnimationClip clip,string folder,bool overwriteExisting)
+        {
             folder=(folder??"").Replace('\\','/').TrimEnd('/');
             if(folder!="Assets" && !folder.StartsWith("Assets/",StringComparison.Ordinal)) throw new ArgumentException("输出目录必须位于 Assets 下。");
             string full=Path.GetFullPath(folder), assets=Path.GetFullPath(Application.dataPath);
@@ -262,7 +278,28 @@ namespace BlackRail.Retargeting
             string current="Assets";
             foreach(var segment in folder.Split('/').Skip(1)) {if(!AssetDatabase.IsValidFolder(current+"/"+segment)) AssetDatabase.CreateFolder(current,segment);current+="/"+segment;}
             string name=clip.name; foreach(char c in Path.GetInvalidFileNameChars()) name=name.Replace(c,'_');
-            string path=AssetDatabase.GenerateUniqueAssetPath(folder+"/"+name+".anim");AssetDatabase.CreateAsset(clip,path);return path;
+            string path=folder+"/"+name+".anim";
+            if(overwriteExisting)
+            {
+                var existing=AssetDatabase.LoadMainAssetAtPath(path);
+                if(existing)
+                {
+                    if(!(existing is AnimationClip)) throw new InvalidOperationException("输出路径已被非动画资源占用: "+path);
+                    if(existing!=clip)
+                    {
+                        EditorUtility.CopySerialized(clip,existing);
+                        // CopySerialized can retain the destination's stale native motion cache.
+                        // Rebinding a motion curve rebuilds the runtime Root Motion data before saving.
+                        var rootBinding=EditorCurveBinding.FloatCurve("",typeof(Animator),"RootT.z");
+                        var rootCurve=AnimationUtility.GetEditorCurve((AnimationClip)existing,rootBinding);
+                        if(rootCurve!=null) AnimationUtility.SetEditorCurve((AnimationClip)existing,rootBinding,rootCurve);
+                    }
+                    EditorUtility.SetDirty(existing);return path;
+                }
+                if(File.Exists(path)) throw new InvalidOperationException("输出文件存在但无法作为动画读取: "+path);
+            }
+            else path=AssetDatabase.GenerateUniqueAssetPath(path);
+            AssetDatabase.CreateAsset(clip,path);return path;
         }
     }
 }

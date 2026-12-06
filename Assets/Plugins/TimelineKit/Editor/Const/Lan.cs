@@ -60,9 +60,6 @@ namespace TimelineKit
         public static string ClipCopy = "拷贝";
         public static string ClipCut = "剪切";
         public static string ClipDelete = "删除";
-        public static string MatchClipLength = "匹配长度";
-        public static string MatchPreviousLoop = "匹配上个循环";
-        public static string MatchNextLoop = "匹配下个循环";
         public static string ClipPaste = "粘贴 ({0})";
 
         //**********  Inspector *********

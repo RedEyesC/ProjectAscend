@@ -22,21 +22,23 @@ namespace GameLogic
         private const float MoveCancelNormalizedTime = 0.85f;
 
         private DisplayComponent display;
-        private MovementComponent movement;
         private int modelVersion;
         private AssetRequest lightAttackRequest;
         private RoleActionTimeline timeline;
         private bool timelineReady;
         private float requestTimeRemaining;
+        private bool freshRequest;
         private bool disposed;
 
         public RoleActionId CurrentAction { get; private set; }
+        // Project fallback until attack Actions author their native movement-cancel windows.
+        internal bool IsMoveCancelPossible => CurrentAction != RoleActionId.None && timeline != null &&
+            timeline.Time >= timeline.Length * MoveCancelNormalizedTime;
         public event Action<ActionTimelineData.Event, bool> ActionEvent;
 
         protected override void OnInitialize()
         {
             display = Owner.GetComponent<DisplayComponent>();
-            movement = Owner.GetComponent<MovementComponent>();
             display.ModelChanged += OnModelChanged;
         }
 
@@ -45,6 +47,7 @@ namespace GameLogic
             if (!disposed && display.IsModelLoaded && action == RoleActionId.LightAttack)
             {
                 requestTimeRemaining = RequestBufferSeconds;
+                freshRequest = true;
             }
         }
 
@@ -59,7 +62,7 @@ namespace GameLogic
             LoadTimeline();
             if (CurrentAction != RoleActionId.None)
             {
-                UpdateAction(deltaTime, movement != null && movement.HasMoveInput);
+                UpdateAction(deltaTime);
             }
 
             if (modelVersion == currentModelVersion)
@@ -102,7 +105,7 @@ namespace GameLogic
         {
             modelVersion++;
             timelineReady = false;
-            requestTimeRemaining = 0f;
+            requestTimeRemaining = 0f; freshRequest = false;
             CurrentAction = RoleActionId.None;
             RoleActionTimeline previousTimeline = timeline;
             timeline = null;
@@ -158,7 +161,7 @@ namespace GameLogic
             }
         }
 
-        private void UpdateAction(float deltaTime, bool hasMoveRequest)
+        private void UpdateAction(float deltaTime)
         {
             RoleActionTimeline currentTimeline = timeline;
             if (currentTimeline.AnimationInterrupted)
@@ -167,7 +170,7 @@ namespace GameLogic
                 return;
             }
 
-            float end = hasMoveRequest ? currentTimeline.Length * MoveCancelNormalizedTime : currentTimeline.Length;
+            float end = currentTimeline.Length;
             if (currentTimeline.Time < end)
             {
                 currentTimeline.AdvanceTo(Mathf.Min(currentTimeline.Time + deltaTime, end));
@@ -181,21 +184,22 @@ namespace GameLogic
 
         private void UpdatePendingAction(float deltaTime)
         {
-            if (requestTimeRemaining <= 0f)
-            {
-                return;
-            }
-
-            if (CurrentAction == RoleActionId.None && timelineReady)
-            {
-                requestTimeRemaining = 0f;
-                CurrentAction = RoleActionId.LightAttack;
-                timeline.Start();
-                return;
-            }
-
-            requestTimeRemaining -= deltaTime;
+            // Give new requests one selection attempt even if a slow frame exceeds the buffer duration.
+            if (freshRequest) { freshRequest = false; return; }
+            requestTimeRemaining = Mathf.Max(0f, requestTimeRemaining - deltaTime);
         }
+
+        // ControlComponent invokes this at the state's ExecAttack priority position.
+        internal bool TryStartRequestedAction()
+        {
+            if (disposed || requestTimeRemaining <= 0f || CurrentAction != RoleActionId.None || !timelineReady) return false;
+            requestTimeRemaining = 0f; freshRequest = false;
+            CurrentAction = RoleActionId.LightAttack;
+            timeline.Start();
+            return true;
+        }
+
+        internal void CancelToLocomotion() => StopAction();
 
         private void StopAction()
         {
@@ -205,7 +209,7 @@ namespace GameLogic
 
         private void DispatchActionEvent(ActionTimelineData.Event clip, bool entering) => ActionEvent?.Invoke(clip, entering);
 
-        private sealed class RoleActionTimeline
+        internal sealed class RoleActionTimeline
         {
             private const float AnimationFadeSeconds = 0.12f;
 
@@ -222,6 +226,7 @@ namespace GameLogic
 
             public float Length { get; }
             public float Time { get; private set; }
+            public AnimationClip CurrentClip => animationState?.Clip;
             public bool AnimationInterrupted => animationState != null && !animationState.IsCurrent;
 
             public RoleActionTimeline(
@@ -266,8 +271,47 @@ namespace GameLogic
                     )
                     .Key;
 
-            public void Start()
+            public void Start(float startTime = 0f)
             {
+                Stop();
+                nextEvent = 0;
+                Time = Mathf.Clamp(startTime, 0f, Length);
+                // Phase changes skip earlier signals but enter ranges which contain the new time.
+                while (nextEvent < eventMarkers.Length && eventMarkers[nextEvent].time < Time) nextEvent++;
+                for (int i = 0; i < events.Length; i++)
+                {
+                    if (events[i].IsRange && events[i].Start < Time && events[i].End > Time)
+                    {
+                        activeEvents.Add(i);
+                        dispatchEvent(events[i], true);
+                    }
+                }
+                AdvanceTo(Time);
+            }
+
+            public void AdvanceLoop(float deltaTime)
+            {
+                float remaining = Mathf.Max(0f, deltaTime);
+                while (remaining > 0f && Time + remaining >= Length)
+                {
+                    float step = Length - Time;
+                    AdvanceTo(Length);
+                    remaining -= step;
+                    RestartLoop();
+                }
+                AdvanceTo(Time + remaining);
+            }
+
+            private void RestartLoop()
+            {
+                // A loop is a time wrap, not an action transition. Keep its playable and weight,
+                // otherwise every cycle fades again from a frozen outgoing pose and changes the foot cadence.
+                while (activeEvents.Count > 0)
+                {
+                    var clip = events[activeEvents[0]];
+                    activeEvents.RemoveAt(0);
+                    dispatchEvent(clip, false);
+                }
                 nextEvent = 0;
                 AdvanceTo(0f);
             }
@@ -361,20 +405,24 @@ namespace GameLogic
                 var clip = (AnimationClip)animationRequests[timing.resource].asset;
                 if (sampledClip != index)
                 {
-                    animationState = display.PlayActionAnimation(clip, AnimationFadeSeconds);
+                    animationState = display.PlayActionAnimation(clip, timing.blendIn ?? AnimationFadeSeconds);
                     if (animationState == null)
                     {
                         return;
                     }
 
                     sampledClip = index;
-                    animationState.PlaybackSpeed = 0f;
+                    float localTime = Mathf.Min(Time, timing.end) - timing.start;
+                    float sampleTime = timing.offset + localTime * timing.speed;
+                    float initialTime = clip.isLooping && clip.length > 0f
+                        ? Mathf.Repeat(sampleTime, clip.length) : Mathf.Clamp(sampleTime, 0f, clip.length);
+                    // Set both current and previous sample time before the first evaluation.
+                    // Subsequent frames and loop wraps must advance naturally for Root Motion.
+                    animationState.Time = initialTime;
+                    animationState.Time = initialTime;
+                    animationState.PlaybackSpeed = timing.speed;
                 }
 
-                float localTime = Mathf.Min(Time, timing.end) - timing.start;
-                float sampleTime = timing.offset + localTime * timing.speed;
-                animationState.Time =
-                    clip.isLooping && clip.length > 0f ? Mathf.Repeat(sampleTime, clip.length) : Mathf.Clamp(sampleTime, 0f, clip.length);
             }
         }
     }

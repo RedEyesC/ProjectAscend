@@ -11,9 +11,15 @@ namespace UnityEditor
         private static float s_MouseDownLocation;
         private static float s_MouseDownValue;
         private static bool s_MouseDragged;
-        [SerializeField] private float m_CachedPref;
-        [SerializeField] private int m_ControlHash;
-        [SerializeField] private string m_PrefName;
+
+        [SerializeField]
+        private float m_CachedPref;
+
+        [SerializeField]
+        private int m_ControlHash;
+
+        [SerializeField]
+        private string m_PrefName;
         private int m_Id;
 
         private int id
@@ -46,8 +52,7 @@ namespace UnityEditor
             return ResizeHandle(windowPosition, minSize, minRemainingSize, resizerHeight, default(Rect));
         }
 
-        public float ResizeHandle(Rect windowPosition, float minSize, float minRemainingSize, float resizerHeight,
-            Rect dragRect)
+        public float ResizeHandle(Rect windowPosition, float minSize, float minRemainingSize, float resizerHeight, Rect dragRect)
         {
             if (Mathf.Abs(m_CachedPref) < minSize)
             {
@@ -59,8 +64,7 @@ namespace UnityEditor
             float num2 = (!flag) ? Mathf.Max(0f, m_CachedPref) : PreviewResizer.s_DraggedPreviewSize;
             bool flag2 = m_CachedPref > 0f;
             float num3 = Mathf.Abs(m_CachedPref);
-            Rect position = new Rect(0f, windowPosition.height - num2 - resizerHeight, windowPosition.width,
-                resizerHeight);
+            Rect position = new Rect(0f, windowPosition.height - num2 - resizerHeight, windowPosition.width, resizerHeight);
             if (dragRect.width != 0f)
             {
                 position.x = dragRect.x;
@@ -143,8 +147,7 @@ namespace UnityEditor
             EditorPrefs.SetFloat(m_PrefName, m_CachedPref);
         }
 
-        public static float PixelPreciseCollapsibleSlider(int id, Rect position, float value, float min, float max,
-            ref bool expanded)
+        public static float PixelPreciseCollapsibleSlider(int id, Rect position, float value, float min, float max, ref bool expanded)
         {
             Event current = Event.current;
             switch (current.GetTypeForControl(id))
@@ -177,8 +180,10 @@ namespace UnityEditor
                     if (GUIUtility.hotControl == id)
                     {
                         value = Mathf.Clamp(
-                            current.mousePosition.y - PreviewResizer.s_MouseDownLocation +
-                            PreviewResizer.s_MouseDownValue, min, max - 1f);
+                            current.mousePosition.y - PreviewResizer.s_MouseDownLocation + PreviewResizer.s_MouseDownValue,
+                            min,
+                            max - 1f
+                        );
                         GUI.changed = true;
                         PreviewResizer.s_MouseDragged = true;
                         current.Use();
@@ -195,7 +200,8 @@ namespace UnityEditor
                     {
                         EditorGUIUtility.AddCursorRect(
                             new Rect(position.x, position.y - 100f, position.width, position.height + 200f),
-                            MouseCursor.SplitResizeUpDown);
+                            MouseCursor.SplitResizeUpDown
+                        );
                     }
 
                     break;

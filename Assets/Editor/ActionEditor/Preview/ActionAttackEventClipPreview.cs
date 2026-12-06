@@ -239,7 +239,11 @@ namespace GameFramework.Action
                     }
 
                     result[id] = new AttackPreviewConfig(
-                        hitType, Value("poly"), radius * CentimetersToMeters, height * CentimetersToMeters, offset
+                        hitType,
+                        Value("poly"),
+                        radius * CentimetersToMeters,
+                        height * CentimetersToMeters,
+                        offset
                     );
                 }
                 return result;

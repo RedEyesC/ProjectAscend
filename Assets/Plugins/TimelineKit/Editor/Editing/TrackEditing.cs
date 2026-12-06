@@ -40,7 +40,7 @@ namespace TimelineKit
             clip.Parent = track;
             clip.StartTime = time;
             var next = track.Clips.FirstOrDefault(other => !other.IsSignal && other.StartTime > clip.StartTime);
-            if (next != null && !clip.IsSignal)
+            if (next != null && clip.CanResize)
             {
                 clip.EndTime = Mathf.Min(clip.EndTime, next.StartTime);
             }
@@ -49,6 +49,5 @@ namespace TimelineKit
             track.SortClips();
             return clip;
         }
-
     }
 }

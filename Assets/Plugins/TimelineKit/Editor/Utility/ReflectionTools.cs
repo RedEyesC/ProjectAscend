@@ -23,23 +23,28 @@ namespace TimelineKit
                 if (_loadedAssemblies == null)
                 {
 #if NETFX_CORE
-				    _loadedAssemblies = new List<Assembly>();
-		 		    var folder = Windows.ApplicationModel.Package.Current.InstalledLocation;
-				    var folderFilesAsync = folder.GetFilesAsync();
-				    folderFilesAsync.AsTask().Wait();
+                    _loadedAssemblies = new List<Assembly>();
+                    var folder = Windows.ApplicationModel.Package.Current.InstalledLocation;
+                    var folderFilesAsync = folder.GetFilesAsync();
+                    folderFilesAsync.AsTask().Wait();
 
-				    foreach (var file in folderFilesAsync.GetResults()){
-				        if (file.FileType == ".dll" || file.FileType == ".exe"){
-				            try
-				            {
-				                var filename = file.Name.Substring(0, file.Name.Length - file.FileType.Length);
-				                AssemblyName name = new AssemblyName { Name = filename };
-				                Assembly asm = Assembly.Load(name);
-				                _loadedAssemblies.Add(asm);
-				            }
-				            catch { continue; }
-				        }
-				    }
+                    foreach (var file in folderFilesAsync.GetResults())
+                    {
+                        if (file.FileType == ".dll" || file.FileType == ".exe")
+                        {
+                            try
+                            {
+                                var filename = file.Name.Substring(0, file.Name.Length - file.FileType.Length);
+                                AssemblyName name = new AssemblyName { Name = filename };
+                                Assembly asm = Assembly.Load(name);
+                                _loadedAssemblies.Add(asm);
+                            }
+                            catch
+                            {
+                                continue;
+                            }
+                        }
+                    }
 
 #else
 
@@ -51,7 +56,6 @@ namespace TimelineKit
                 return _loadedAssemblies;
             }
         }
-
 
         private static readonly Dictionary<string, Type> typeMap = new Dictionary<string, Type>();
 
@@ -97,7 +101,7 @@ namespace TimelineKit
             Debug.LogError($"Requested Type with name '{typeName}', could not be loaded");
             return null;
         }
-        
+
         public static Type[] GetAllTypes()
         {
             var result = new List<Type>();
@@ -149,7 +153,7 @@ namespace TimelineKit
         private static Type[] RTGetExportedTypes(this Assembly asm)
         {
 #if NETFX_CORE
-			return asm.ExportedTypes.ToArray();
+            return asm.ExportedTypes.ToArray();
 #else
             return asm.GetExportedTypes();
 #endif
@@ -179,14 +183,16 @@ namespace TimelineKit
         //Is property static?
         public static bool RTIsStatic(this PropertyInfo propertyInfo)
         {
-            return ((propertyInfo.CanRead && propertyInfo.RTGetGetMethod().IsStatic) ||
-                    (propertyInfo.CanWrite && propertyInfo.RTGetSetMethod().IsStatic));
+            return (
+                (propertyInfo.CanRead && propertyInfo.RTGetGetMethod().IsStatic)
+                || (propertyInfo.CanWrite && propertyInfo.RTGetSetMethod().IsStatic)
+            );
         }
 
         public static bool RTIsAbstract(this Type type)
         {
 #if NETFX_CORE
-			return type.GetTypeInfo().IsAbstract;
+            return type.GetTypeInfo().IsAbstract;
 #else
             return type.IsAbstract;
 #endif
@@ -195,7 +201,7 @@ namespace TimelineKit
         public static bool RTIsSubclassOf(this Type type, Type other)
         {
 #if NETFX_CORE
-			return type.GetTypeInfo().IsSubclassOf(other);
+            return type.GetTypeInfo().IsSubclassOf(other);
 #else
             return type.IsSubclassOf(other);
 #endif
@@ -204,7 +210,7 @@ namespace TimelineKit
         public static bool RTIsAssignableFrom(this Type type, Type second)
         {
 #if NETFX_CORE
-			return type.GetTypeInfo().IsAssignableFrom(second.GetTypeInfo());
+            return type.GetTypeInfo().IsAssignableFrom(second.GetTypeInfo());
 #else
             return type.IsAssignableFrom(second);
 #endif
@@ -213,7 +219,7 @@ namespace TimelineKit
         public static FieldInfo RTGetField(this Type type, string name)
         {
 #if NETFX_CORE
-			return type.GetRuntimeFields().FirstOrDefault(f => f.Name == name);
+            return type.GetRuntimeFields().FirstOrDefault(f => f.Name == name);
 #else
             return type.GetField(name, flagsEverything);
 #endif
@@ -222,7 +228,7 @@ namespace TimelineKit
         public static PropertyInfo RTGetProperty(this Type type, string name)
         {
 #if NETFX_CORE
-			return type.GetRuntimeProperties().FirstOrDefault(p => p.Name == name);
+            return type.GetRuntimeProperties().FirstOrDefault(p => p.Name == name);
 #else
             return type.GetProperty(name, flagsEverything);
 #endif
@@ -231,7 +237,7 @@ namespace TimelineKit
         public static MethodInfo RTGetMethod(this Type type, string name)
         {
 #if NETFX_CORE
-			return type.GetRuntimeMethods().FirstOrDefault(m => m.Name == name);
+            return type.GetRuntimeMethods().FirstOrDefault(m => m.Name == name);
 #else
             return type.GetMethod(name, flagsEverything);
 #endif
@@ -240,7 +246,7 @@ namespace TimelineKit
         public static FieldInfo[] RTGetFields(this Type type)
         {
 #if NETFX_CORE
-			return type.GetRuntimeFields().ToArray();
+            return type.GetRuntimeFields().ToArray();
 #else
             return type.GetFields(flagsEverything);
 #endif
@@ -249,7 +255,7 @@ namespace TimelineKit
         public static PropertyInfo[] RTGetProperties(this Type type)
         {
 #if NETFX_CORE
-			return type.GetRuntimeProperties().ToArray();
+            return type.GetRuntimeProperties().ToArray();
 #else
             return type.GetProperties(flagsEverything);
 #endif
@@ -258,7 +264,7 @@ namespace TimelineKit
         public static MethodInfo RTGetGetMethod(this PropertyInfo prop)
         {
 #if NETFX_CORE
-			return prop.GetMethod;
+            return prop.GetMethod;
 #else
             return prop.GetGetMethod();
 #endif
@@ -267,7 +273,7 @@ namespace TimelineKit
         public static MethodInfo RTGetSetMethod(this PropertyInfo prop)
         {
 #if NETFX_CORE
-			return prop.SetMethod;
+            return prop.SetMethod;
 #else
             return prop.GetSetMethod();
 #endif
@@ -276,7 +282,7 @@ namespace TimelineKit
         public static Type RTReflectedType(this Type type)
         {
 #if NETFX_CORE
-			return type.GetTypeInfo().DeclaringType; //no way to get ReflectedType here that I know of...
+            return type.GetTypeInfo().DeclaringType; //no way to get ReflectedType here that I know of...
 #else
             return type.ReflectedType;
 #endif
@@ -285,34 +291,37 @@ namespace TimelineKit
         public static Type RTReflectedType(this MemberInfo member)
         {
 #if NETFX_CORE
-			return member.DeclaringType; //no way to get ReflectedType here that I know of...
+            return member.DeclaringType; //no way to get ReflectedType here that I know of...
 #else
             return member.ReflectedType;
 #endif
         }
 
-        public static T RTGetAttribute<T>(this Type type, bool inherited) where T : Attribute
+        public static T RTGetAttribute<T>(this Type type, bool inherited)
+            where T : Attribute
         {
 #if NETFX_CORE
-			return (T)type.GetTypeInfo().GetCustomAttributes(typeof(T), inherited).FirstOrDefault();
+            return (T)type.GetTypeInfo().GetCustomAttributes(typeof(T), inherited).FirstOrDefault();
 #else
             return (T)type.GetCustomAttributes(typeof(T), inherited).FirstOrDefault();
 #endif
         }
 
-        public static T RTGetAttribute<T>(this MemberInfo member, bool inherited) where T : Attribute
+        public static T RTGetAttribute<T>(this MemberInfo member, bool inherited)
+            where T : Attribute
         {
 #if NETFX_CORE
-			return (T)member.GetCustomAttributes(typeof(T), inherited).FirstOrDefault();
+            return (T)member.GetCustomAttributes(typeof(T), inherited).FirstOrDefault();
 #else
             return (T)member.GetCustomAttributes(typeof(T), inherited).FirstOrDefault();
 #endif
         }
 
-        public static bool RTIsDefined<T>(this MemberInfo member, bool inherited) where T : Attribute
+        public static bool RTIsDefined<T>(this MemberInfo member, bool inherited)
+            where T : Attribute
         {
 #if NETFX_CORE
-			return member.IsDefined(typeof(T), inherited);
+            return member.IsDefined(typeof(T), inherited);
 #else
             return member.IsDefined(typeof(T), inherited);
 #endif
@@ -322,7 +331,7 @@ namespace TimelineKit
         public static T RTCreateDelegate<T>(this MethodInfo method, object instance)
         {
 #if NETFX_CORE
-			return (T)(object)method.CreateDelegate(typeof(T), instance);
+            return (T)(object)method.CreateDelegate(typeof(T), instance);
 #else
             return (T)(object)Delegate.CreateDelegate(typeof(T), instance, method);
 #endif
@@ -476,8 +485,13 @@ namespace TimelineKit
         }
 
         ///Digs into starting type provided and returns instance|Public property/fields paths recursively found, based on predicates provided
-        public static string[] GetMemberPaths(Type type, Predicate<Type> shouldInclude, Predicate<Type> shouldContinue,
-            string currentPath = "", List<Type> recursionCheck = null)
+        public static string[] GetMemberPaths(
+            Type type,
+            Predicate<Type> shouldInclude,
+            Predicate<Type> shouldContinue,
+            string currentPath = "",
+            List<Type> recursionCheck = null
+        )
         {
             var result = new List<string>();
             if (recursionCheck == null)
@@ -502,8 +516,9 @@ namespace TimelineKit
 
                 if (prop.CanRead && shouldContinue(prop.PropertyType))
                 {
-                    result.AddRange(GetMemberPaths(prop.PropertyType, shouldInclude, shouldContinue,
-                        currentPath + prop.Name + ".", recursionCheck));
+                    result.AddRange(
+                        GetMemberPaths(prop.PropertyType, shouldInclude, shouldContinue, currentPath + prop.Name + ".", recursionCheck)
+                    );
                 }
             }
 
@@ -518,8 +533,9 @@ namespace TimelineKit
 
                 if (shouldContinue(field.FieldType))
                 {
-                    result.AddRange(GetMemberPaths(field.FieldType, shouldInclude, shouldContinue,
-                        currentPath + field.Name + ".", recursionCheck));
+                    result.AddRange(
+                        GetMemberPaths(field.FieldType, shouldInclude, shouldContinue, currentPath + field.Name + ".", recursionCheck)
+                    );
                 }
             }
 

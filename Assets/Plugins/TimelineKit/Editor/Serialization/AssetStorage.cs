@@ -34,10 +34,10 @@ namespace TimelineKit
 
         public static bool TryOpen<TAsset, TWindow>(Object source)
             where TAsset : Asset
-            where TWindow : TimelineKitWindow =>
-            IsTimeline<TAsset>(source) && TimelineKitWindow.TryShowWindow<TWindow>(source);
+            where TWindow : TimelineKitWindow => IsTimeline<TAsset>(source) && TimelineKitWindow.TryShowWindow<TWindow>(source);
 
-        public static bool IsTimeline<TAsset>(Object source) where TAsset : Asset
+        public static bool IsTimeline<TAsset>(Object source)
+            where TAsset : Asset
         {
             try
             {
@@ -53,8 +53,8 @@ namespace TimelineKit
             }
         }
 
-        public static bool IsJson(Object source) => string.Equals(
-            Path.GetExtension(AssetDatabase.GetAssetPath(source)), ".json", StringComparison.OrdinalIgnoreCase);
+        public static bool IsJson(Object source) =>
+            string.Equals(Path.GetExtension(AssetDatabase.GetAssetPath(source)), ".json", StringComparison.OrdinalIgnoreCase);
 
         private static void Write(Asset asset, string path)
         {
@@ -83,15 +83,16 @@ namespace TimelineKit
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
         }
 
-        public static void Create<T>(string defaultName) where T : Asset, new()
+        public static void Create<T>(string defaultName)
+            where T : Asset, new()
         {
             var action = ScriptableObject.CreateInstance<CreateTimelineJson>();
             action.assetType = typeof(T).AssemblyQualifiedName;
             ProjectWindowUtil.StartNameEditingIfProjectWindowExists(0, action, defaultName + ".json", null, null);
         }
 
-        public static TextAsset CreateAtPath<T>(string path) where T : Asset, new() =>
-            CreateAtPath(new T(), path);
+        public static TextAsset CreateAtPath<T>(string path)
+            where T : Asset, new() => CreateAtPath(new T(), path);
 
         private static TextAsset CreateAtPath(Asset asset, string path)
         {
@@ -102,9 +103,11 @@ namespace TimelineKit
 
             path = Path.ChangeExtension(path.Replace('\\', '/'), ".json");
             var folder = path.Substring(0, path.LastIndexOf('/') + 1).TrimEnd('/');
-            if (string.IsNullOrEmpty(Path.GetFileNameWithoutExtension(path))
+            if (
+                string.IsNullOrEmpty(Path.GetFileNameWithoutExtension(path))
                 || (folder != "Assets" && !folder.StartsWith("Assets/", StringComparison.Ordinal))
-                || !AssetDatabase.IsValidFolder(folder))
+                || !AssetDatabase.IsValidFolder(folder)
+            )
             {
                 throw new ArgumentException("Specify a file path in an existing folder under Assets.", nameof(path));
             }
@@ -128,9 +131,14 @@ namespace TimelineKit
                 return null;
             }
 
-            return AssetDatabase.LoadAllAssetsAtPath(path).FirstOrDefault(asset =>
-                asset != null && type.IsInstanceOfType(asset)
-                && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string _, out long id) && id == reference.fileId);
+            return AssetDatabase
+                .LoadAllAssetsAtPath(path)
+                .FirstOrDefault(asset =>
+                    asset != null
+                    && type.IsInstanceOfType(asset)
+                    && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string _, out long id)
+                    && id == reference.fileId
+                );
         }
 
         public static TimelineAssetReference ReferenceOf(Object asset)
@@ -142,7 +150,8 @@ namespace TimelineKit
 
         private sealed class CreateTimelineJson : UnityEditor.ProjectWindowCallback.EndNameEditAction
         {
-            [SerializeField] internal string assetType;
+            [SerializeField]
+            internal string assetType;
 
             public override void Action(int instanceId, string pathName, string resourceFile)
             {

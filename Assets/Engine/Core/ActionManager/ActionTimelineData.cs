@@ -19,6 +19,7 @@ namespace GameFramework.Action
             public float end;
             public float speed;
             public float offset;
+            public float? blendIn;
         }
 
         public readonly struct Event

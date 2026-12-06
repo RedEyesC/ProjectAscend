@@ -103,30 +103,6 @@ namespace TimelineKit
             }
         }
 
-        /// <summary>
-        /// 在 Rect 内绘制环形垂直线，并提供最大长度（带可选偏移量）
-        /// </summary>
-        /// <param name="rect"></param>
-        /// <param name="length"></param>
-        /// <param name="maxLength"></param>
-        /// <param name="offset"></param>
-        public static void DrawLoopedLines(Rect rect, float length, float maxLength, float offset)
-        {
-            if (length != 0 && maxLength != 0)
-            {
-                length = Mathf.Abs(length);
-                maxLength = Mathf.Abs(maxLength);
-                Handles.color = new Color(0, 0, 0, 0.2f);
-                for (var f = offset; f < maxLength; f += length)
-                {
-                    var posX = (f / maxLength) * rect.width;
-                    Handles.DrawLine(new Vector2(posX, 0), new Vector2(posX, rect.height));
-                }
-
-                Handles.color = Color.white;
-            }
-        }
-
         #endregion
     }
 }

@@ -80,7 +80,7 @@ namespace GameFramework.Action
     [Color(0.48f, 0.71f, 0.84f)]
     [Attachable(typeof(ActionAnimationTrack))]
     [System.Serializable]
-    public class ActionAnimationClip : Clip, ISubClipContainable
+    public class ActionAnimationClip : Clip
     {
         public override ClipType Type
         {
@@ -91,36 +91,56 @@ namespace GameFramework.Action
         [TimelineAssetReference(typeof(AnimationClip))]
         public TimelineAssetReference anim;
 
-        [Range(0.1f, 10f)]
-        public float playbackSpeed = 1;
-
-        public float clipOffset;
-
-        public float subClipLength;
+        [System.NonSerialized]
+        private AnimationClip resolvedAnimation;
 
         [System.NonSerialized]
-        private float? resolvedSourceLength;
+        private TimelineAssetReference resolvedReference;
 
-        public void SetResolvedSourceLength(float? length) => resolvedSourceLength = length;
-
-        public virtual float SubClipOffset
+        public AnimationClip Animation
         {
-            get => clipOffset;
-            set => clipOffset = value;
+            get
+            {
+                if (resolvedAnimation == null || resolvedReference.guid != anim.guid || resolvedReference.fileId != anim.fileId)
+                {
+                    resolvedReference = anim;
+                    resolvedAnimation = AssetStorage.Resolve(anim, typeof(AnimationClip)) as AnimationClip;
+                }
+                return resolvedAnimation;
+            }
         }
 
-        public virtual float SubClipLength
+        public override bool CanResize => false;
+
+        public override float Length
         {
-            get => resolvedSourceLength ?? subClipLength;
-            set => subClipLength = Mathf.Max(0, value);
+            get => Animation != null ? Animation.length : base.Length;
+            set { }
         }
 
-        public virtual float SubClipSpeed
+        [SerializeField, HideInInspector]
+        private float blendIn;
+
+        [SerializeField, HideInInspector]
+        private float blendOut;
+
+        // Keep authored durations intact while trimming, so cancelling a drag restores them.
+        public float BlendIn
         {
-            get => playbackSpeed;
-            set => playbackSpeed = Mathf.Max(0.0001f, value);
+            get => Mathf.Min(NonNegativeFinite(blendIn), BlendLength);
+            set => blendIn = Mathf.Min(NonNegativeFinite(value), Mathf.Max(0, BlendLength - BlendOut));
         }
 
-        public override bool isValid => true;
+        public float BlendOut
+        {
+            get => Mathf.Min(NonNegativeFinite(blendOut), Mathf.Max(0, BlendLength - BlendIn));
+            set => blendOut = Mathf.Min(NonNegativeFinite(value), Mathf.Max(0, BlendLength - BlendIn));
+        }
+
+        private float BlendLength => NonNegativeFinite(Length);
+
+        private static float NonNegativeFinite(float value) => float.IsNaN(value) || float.IsInfinity(value) ? 0 : Mathf.Max(0, value);
+
+        public override bool isValid => Animation != null;
     }
 }

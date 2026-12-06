@@ -14,6 +14,7 @@ namespace TimelineKit
 
         private void OnEnable()
         {
+            Prefs.TimeScaleChanged += Repaint;
             if (target is InspectorPreviewAsset preview)
             {
                 preview.RepaintRequested += Repaint;
@@ -22,6 +23,7 @@ namespace TimelineKit
 
         private void OnDisable()
         {
+            Prefs.TimeScaleChanged -= Repaint;
             if (target is InspectorPreviewAsset preview)
             {
                 preview.RepaintRequested -= Repaint;
@@ -42,8 +44,7 @@ namespace TimelineKit
             }
 
             var type = selection.GetType();
-            var typeName = type.GetCustomAttribute<NameAttribute>(false)?.name
-                ?? ObjectNames.NicifyVariableName(type.Name);
+            var typeName = type.GetCustomAttribute<NameAttribute>(false)?.name ?? ObjectNames.NicifyVariableName(type.Name);
 
             EditorGUI.BeginChangeCheck();
             using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
@@ -92,9 +93,12 @@ namespace TimelineKit
         {
             switch (selection)
             {
-                case Track _: return typeof(Animator);
-                case Clip _: return typeof(AnimationClip);
-                default: return typeof(TextAsset);
+                case Track _:
+                    return typeof(Animator);
+                case Clip _:
+                    return typeof(AnimationClip);
+                default:
+                    return typeof(TextAsset);
             }
         }
 
@@ -131,9 +135,12 @@ namespace TimelineKit
         private static InspectorsBase CreateInspector(DirectableAsset selection)
         {
             var inspector = EditorInspectorFactory.GetInspector(selection);
-            var enableMethod = inspector.GetType().GetMethod(
-                "OnEnable",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy);
+            var enableMethod = inspector
+                .GetType()
+                .GetMethod(
+                    "OnEnable",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy
+                );
             enableMethod?.Invoke(inspector, null);
             return inspector;
         }

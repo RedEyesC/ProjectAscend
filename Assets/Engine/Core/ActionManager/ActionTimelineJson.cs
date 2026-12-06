@@ -56,6 +56,7 @@ namespace GameFramework.Action
                             resource = ReadString(data, "resource"),
                             speed = ReadNumber(data, "speed"),
                             offset = ReadNumber(data, "offset"),
+                            blendIn = Field(data, "blendIn") != null ? ReadNumber(data, "blendIn") : (float?)null,
                         };
                         ValidateAnimation(animation, duration);
                         animations.Add(animation);
@@ -71,7 +72,12 @@ namespace GameFramework.Action
                 }
             }
 
-            return new ActionTimelineData { duration = duration, animations = animations.ToArray(), events = events.ToArray() };
+            return new ActionTimelineData
+            {
+                duration = duration,
+                animations = animations.ToArray(),
+                events = events.ToArray(),
+            };
         }
 
         public static string Write(ActionTimelineData timeline)
@@ -87,7 +93,12 @@ namespace GameFramework.Action
                 const string type = ActionTimelineData.AnimationClipType;
                 ValidateClip(type, clip.start, clip.end, timeline.duration, null);
                 ValidateAnimation(clip, timeline.duration);
-                JsonData data = Object(("resource", clip.resource), ("speed", JsonNumber(clip.speed)), ("offset", JsonNumber(clip.offset)));
+                JsonData data = Object(
+                    ("resource", clip.resource),
+                    ("speed", JsonNumber(clip.speed)),
+                    ("offset", JsonNumber(clip.offset)),
+                    ("blendIn", clip.blendIn.HasValue ? JsonNumber(clip.blendIn.Value) : null)
+                );
                 entries.Add((clip.start, WriteClip(type, clip.start, clip.end, data)));
             }
 
@@ -109,7 +120,11 @@ namespace GameFramework.Action
                 clips.Add(entry.clip);
             }
 
-            JsonData document = Object(("version", ActionTimelineData.Version), ("duration", JsonNumber(timeline.duration)), ("clips", clips));
+            JsonData document = Object(
+                ("version", ActionTimelineData.Version),
+                ("duration", JsonNumber(timeline.duration)),
+                ("clips", clips)
+            );
             var writer = new JsonWriter { PrettyPrint = true };
             document.ToJson(writer);
             return writer.ToString().TrimStart() + "\n";
@@ -120,8 +135,13 @@ namespace GameFramework.Action
 
         private static void ValidateClip(string type, float start, float end, float timelineDuration, JsonData data)
         {
-            if (string.IsNullOrWhiteSpace(type) || !(start >= 0f && start <= timelineDuration)
-                || !IsFinite(end) || end < start || (data != null && !data.IsObject))
+            if (
+                string.IsNullOrWhiteSpace(type)
+                || !(start >= 0f && start <= timelineDuration)
+                || !IsFinite(end)
+                || end < start
+                || (data != null && !data.IsObject)
+            )
             {
                 throw new FormatException($"Invalid clip '{type}' at {start}s.");
             }
@@ -129,8 +149,15 @@ namespace GameFramework.Action
 
         private static void ValidateAnimation(ActionTimelineData.Animation clip, float timelineDuration)
         {
-            if (!IsAnimationResource(clip.resource) || clip.end <= clip.start || clip.start >= timelineDuration
-                || !IsFinite(clip.speed) || clip.speed <= 0f || !IsFinite(clip.offset))
+            if (
+                !IsAnimationResource(clip.resource)
+                || clip.end <= clip.start
+                || clip.start >= timelineDuration
+                || !IsFinite(clip.speed)
+                || clip.speed <= 0f
+                || !IsFinite(clip.offset)
+                || (clip.blendIn.HasValue && (!IsFinite(clip.blendIn.Value) || clip.blendIn.Value < 0f || clip.blendIn.Value > clip.end - clip.start))
+            )
             {
                 throw new FormatException($"Invalid action animation '{clip.resource}' at {clip.start}s.");
             }
@@ -164,19 +191,26 @@ namespace GameFramework.Action
             JsonData value = Field(obj, key);
             if (value != null)
             {
-                if (value.IsDouble) return (float)(double)value;
-                if (value.IsInt) return (int)value;
-                if (value.IsLong) return (long)value;
+                if (value.IsDouble)
+                    return (float)(double)value;
+                if (value.IsInt)
+                    return (int)value;
+                if (value.IsLong)
+                    return (long)value;
             }
 
             throw new FormatException($"Expected number '{key}'.");
         }
 
         // Match the authored float's round-trip precision when LitJson writes it as a double.
-        private static JsonData JsonNumber(float value) => double.Parse(value.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+        private static JsonData JsonNumber(float value) =>
+            double.Parse(value.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
-        private static bool IsAnimationResource(string path) => path != null && path.StartsWith("Anim/", StringComparison.Ordinal)
-            && !path.Contains('\\') && path.Split('/').All(segment => segment.Length > 0 && segment != "." && segment != "..");
+        private static bool IsAnimationResource(string path) =>
+            path != null
+            && path.StartsWith("Anim/", StringComparison.Ordinal)
+            && !path.Contains('\\')
+            && path.Split('/').All(segment => segment.Length > 0 && segment != "." && segment != "..");
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }

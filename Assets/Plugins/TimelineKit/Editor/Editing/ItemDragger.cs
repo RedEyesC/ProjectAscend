@@ -7,7 +7,13 @@ namespace TimelineKit
 {
     internal enum ItemDragType
     {
-        None, Position, TrimStart, TrimEnd, ScaleStart, ScaleEnd, Track
+        None,
+        Position,
+        TrimStart,
+        TrimEnd,
+        ScaleStart,
+        ScaleEnd,
+        Track,
     }
 
     internal sealed class ItemDragger
@@ -69,11 +75,21 @@ namespace TimelineKit
         internal void BeginClips(ItemDragType type, Clip clip, IEnumerable<Clip> selection, Asset asset, float pointer, float playhead)
         {
             Reset();
+            var editable = selection.Where(item => !item.IsLocked).ToArray();
+            var trimming = type == ItemDragType.TrimStart || type == ItemDragType.TrimEnd;
+            var scaling = type == ItemDragType.ScaleStart || type == ItemDragType.ScaleEnd;
+            if (
+                editable.Length == 0
+                || (trimming && !clip.CanResize)
+                || (scaling && editable.Any(item => !item.IsSignal && !item.CanResize))
+            )
+                return;
+
             Type = type;
             startPointer = pointer;
             duration = asset.Length;
             primary = new Snapshot(clip);
-            items = selection.Where(item => !item.IsLocked).Select(item => new Snapshot(item)).ToArray();
+            items = editable.Select(item => new Snapshot(item)).ToArray();
             moving = new HashSet<Clip>(items.Select(item => item.Clip));
             originalTrackOrder = moving.Select(item => item.Parent).Distinct().ToDictionary(track => track, track => track.Clips);
             rangeStart = items.Min(item => item.Start);
@@ -87,14 +103,19 @@ namespace TimelineKit
                 next = clips.Skip(index + 1).FirstOrDefault(BlocksRange);
             }
 
-            followers = type == ItemDragType.Position && items.Length == 1
-                ? clip.Parent.Clips.Where(item => item.StartTime > primary.Start && !item.IsLocked)
-                    .Select(item => new Snapshot(item)).ToArray()
-                : Array.Empty<Snapshot>();
+            followers =
+                type == ItemDragType.Position && items.Length == 1
+                    ? clip
+                        .Parent.Clips.Where(item => item.StartTime > primary.Start && !item.IsLocked)
+                        .Select(item => new Snapshot(item))
+                        .ToArray()
+                    : Array.Empty<Snapshot>();
             blockedOffsets = type == ItemDragType.Position ? BuildBlockedOffsets() : Array.Empty<Vector2>();
             snapTimes = GetSnapTimes(asset, playhead, moving);
-            rippleSnapTimes = followers.Length == 0 ? snapTimes
-                : GetSnapTimes(asset, playhead, new HashSet<Clip>(moving.Concat(followers.Select(item => item.Clip))));
+            rippleSnapTimes =
+                followers.Length == 0
+                    ? snapTimes
+                    : GetSnapTimes(asset, playhead, new HashSet<Clip>(moving.Concat(followers.Select(item => item.Clip))));
         }
 
         internal void BeginTrack(Track track)
@@ -104,8 +125,7 @@ namespace TimelineKit
             ActiveTrack = track;
         }
 
-        internal bool CanDropTrack(Asset destination, int index) =>
-            ActiveTrack != null && destination.CanMoveTrack(ActiveTrack, index);
+        internal bool CanDropTrack(Asset destination, int index) => ActiveTrack != null && destination.CanMoveTrack(ActiveTrack, index);
 
         internal bool DropTrack(Asset destination, int index) =>
             CanDropTrack(destination, index) && destination.MoveTrack(ActiveTrack, index);
@@ -114,7 +134,8 @@ namespace TimelineKit
         {
             var delta = pointer - startPointer;
             SnappedTime = null;
-            if (delta == 0) return RestoreClips();
+            if (delta == 0)
+                return RestoreClips();
 
             switch (Type)
             {
@@ -141,15 +162,18 @@ namespace TimelineKit
         private bool RestoreClips()
         {
             var changed = false;
-            foreach (var item in items) changed |= item.Restore();
+            foreach (var item in items)
+                changed |= item.Restore();
             if (rippleActive)
             {
-                foreach (var follower in followers) changed |= follower.Restore();
+                foreach (var follower in followers)
+                    changed |= follower.Restore();
             }
 
             foreach (var track in originalTrackOrder)
             {
-                if (track.Key.Clips == track.Value) continue;
+                if (track.Key.Clips == track.Value)
+                    continue;
                 track.Key.Clips = track.Value;
                 changed = true;
             }
@@ -193,11 +217,13 @@ namespace TimelineKit
                     minimum = Mathf.Max(minimum, previous.EndTime - primary.Start);
                 }
 
-                foreach (var follower in followers) limit = Mathf.Min(limit, duration - follower.End);
+                foreach (var follower in followers)
+                    limit = Mathf.Min(limit, duration - follower.End);
             }
             else if (rippleActive)
             {
-                foreach (var follower in followers) moved |= follower.Restore();
+                foreach (var follower in followers)
+                    moved |= follower.Restore();
             }
 
             rippleActive = ripple;
@@ -247,18 +273,20 @@ namespace TimelineKit
                 }
             }
 
-            if (!TimelineTime.AreEqual(delta, wanted)) SnappedTime = null;
-            foreach (var item in items) moved |= MoveItem(item, delta);
+            if (!TimelineTime.AreEqual(delta, wanted))
+                SnappedTime = null;
+            foreach (var item in items)
+                moved |= MoveItem(item, delta);
             if (ripple)
             {
-                foreach (var follower in followers) moved |= MoveItem(follower, delta);
+                foreach (var follower in followers)
+                    moved |= MoveItem(follower, delta);
             }
 
             return moved;
         }
 
-        private static bool MoveItem(Snapshot item, float delta) =>
-            item.Apply(item.Start + delta, item.Length);
+        private static bool MoveItem(Snapshot item, float delta) => item.Apply(item.Start + delta, item.Length);
 
         private bool Trim(float delta, bool grid, bool magnet, float tolerance)
         {
@@ -267,7 +295,8 @@ namespace TimelineKit
             var min = start ? previous?.EndTime ?? 0 : primary.Start;
             var max = start ? primary.End : next?.StartTime ?? duration;
             var time = Mathf.Clamp(wanted, Mathf.Min(min, primary.Start), Mathf.Max(max, primary.End));
-            if (time != wanted) SnappedTime = null;
+            if (time != wanted)
+                SnappedTime = null;
             return primary.SetRange(start ? time : primary.Start, start ? primary.End : time);
         }
 
@@ -284,7 +313,8 @@ namespace TimelineKit
             var maximum = start ? rangeEnd : Mathf.Clamp(wanted, rangeStart, Mathf.Max(rangeEnd, duration));
             foreach (var item in items)
             {
-                if (item.Clip.IsSignal) continue;
+                if (item.Clip.IsSignal)
+                    continue;
                 var a = ScaleTime(item.Start, minimum, maximum);
                 var b = ScaleTime(item.End, minimum, maximum);
                 foreach (var other in item.Clip.Parent.Clips)
@@ -297,7 +327,8 @@ namespace TimelineKit
                 }
             }
 
-            if ((start ? minimum : maximum) != wanted) SnappedTime = null;
+            if ((start ? minimum : maximum) != wanted)
+                SnappedTime = null;
             var changed = false;
             foreach (var item in items)
             {
@@ -307,8 +338,7 @@ namespace TimelineKit
             return changed;
         }
 
-        private float ScaleTime(float time, float min, float max) =>
-            Mathf.Lerp(min, max, Mathf.InverseLerp(rangeStart, rangeEnd, time));
+        private float ScaleTime(float time, float min, float max) => Mathf.Lerp(min, max, Mathf.InverseLerp(rangeStart, rangeEnd, time));
 
         private bool BlocksRange(Clip other) => !other.IsSignal && !moving.Contains(other);
 
@@ -317,10 +347,12 @@ namespace TimelineKit
             var obstacles = new List<Vector2>();
             foreach (var item in items)
             {
-                if (item.Clip.IsSignal) continue;
+                if (item.Clip.IsSignal)
+                    continue;
                 foreach (var other in item.Clip.Parent.Clips)
                 {
-                    if (!BlocksRange(other)) continue;
+                    if (!BlocksRange(other))
+                        continue;
                     obstacles.Add(new Vector2(other.StartTime - item.End, other.EndTime - item.Start));
                 }
             }
@@ -344,7 +376,8 @@ namespace TimelineKit
 
         private float SnapBoundary(float time, bool grid, bool magnet, float tolerance)
         {
-            if (grid) time = Prefs.SnapTime(time);
+            if (grid)
+                time = Prefs.SnapTime(time);
             SnappedTime = magnet ? FindSnap(time, snapTimes, tolerance) : null;
             return SnappedTime ?? time;
         }
@@ -365,10 +398,12 @@ namespace TimelineKit
             var times = new SortedSet<float> { 0, asset.Length, playhead };
             foreach (var track in asset.Tracks)
             {
-                if (!track.IsActive) continue;
+                if (!track.IsActive)
+                    continue;
                 foreach (var clip in track.Clips)
                 {
-                    if (excluded?.Contains(clip) == true) continue;
+                    if (excluded?.Contains(clip) == true)
+                        continue;
                     times.Add(clip.StartTime);
                     times.Add(clip.EndTime);
                 }
@@ -380,7 +415,8 @@ namespace TimelineKit
         internal static float? FindSnap(float time, float[] candidates, float tolerance)
         {
             var index = Array.BinarySearch(candidates, time);
-            if (index >= 0) return time;
+            if (index >= 0)
+                return time;
             index = ~index;
             var left = index == 0 ? float.NegativeInfinity : candidates[index - 1];
             var right = index == candidates.Length ? float.PositiveInfinity : candidates[index];

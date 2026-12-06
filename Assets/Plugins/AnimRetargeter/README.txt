@@ -28,7 +28,7 @@ Mixamo 风格与 Bip 命名语义匹配，涵盖肩、上下肢、手指、脚�
 求解顺序：恢复静止 TRS → 采样源 Clip → 根运动 → 按层级的参考世界旋转补偿 FK / 骨盆位移 → IK / 足锁 → 目标局部曲线。
 四元数在写曲线前归一化，并按相邻点积统一符号；FBX 时长尾数误差不会生成几乎重叠的末帧。
 输出 Generic Transform 曲线，无需将特殊骨架改为 Humanoid。Humanoid muscle Clip 会被拒绝，需提供 Generic 版本。
-Root Motion 在本工具中指骨骼根节点曲线；Animator.deltaPosition 的提取还取决于目标 Avatar/模型导入的根节点设置与 Animator.applyRootMotion。
+Root Motion 默认写入骨骼根节点曲线。Transfer 模式勾选“导出 Unity Animator Root Motion”后，会分离为 Animator RootT/RootQ 原生运动曲线与静止的骨骼根参考姿态；播放时启用 Animator.applyRootMotion，即可通过 deltaPosition / deltaRotation 获取位移与旋转。
 未映射的扭转、裙摆、头发、武器与面部骨保持目标静止局部姿态并继承父节点；不生成物理、布料、武器约束或面部动画。
 当前提供一对一 FK 映射、手臂/掌心参考姿态自动校准与 Two Bone IK。手臂按骨段方向校准，掌心按食指/中指/小指构成的平面校准，消除源/目标的前臂弯曲与手掌朝向差异。不是 UE 完整链插值或全身 IK；特殊姿态可关闭自动校准并手动指定参考姿态。
 预览使用内存烘焙 Clip，足锁结果与输出一致；长片段首次创建预览需要烘焙时间，播放与跳转无需反复从零求解。Unity 2021.3 下对原生 AvatarPreview 的模型选择使用版本检查的反射桥接，交互与时间轴由 Unity 原生实现；URP 网格在人物同一轮渲染中绘制，以避免原生第二轮地面绘制产生穿透。
@@ -54,3 +54,11 @@ UE IK Rig Animation Retargeting：https://dev.epicgames.com/documentation/en-us/
 约束在 FK 与 IK 后执行，并将位置、旋转、缩放写入最终 .anim。支持父级挂载链，拒绝自依赖、后代锚点和循环依赖。手动约束到已映射骨骼时，该后处理会覆盖原来的重定向结果。固定姿态不复制参考动画的整个动作时间线；持武、收纳、攻击等不同状态宜分别保存 Profile。
 当前 CommonToAnbi：从 Assets/Resource/Anim/0/Idle.anim 的 0 秒捕获 7 个 Weapon 骨骼；Anbi_Weapon_02 锚点设为 Bip001/Bip001 Pelvis，其余保留原父骨挂载；双手启用 TargetFK、向外 0.025 的模型空间偏移及身体胶囊避让。Radius、Clearance 需要按角色衣物和实际动作微调。
 本轮验证：2042 项通过，覆盖四个片段的曲线绑定、时长、循环、有限值、采样帧回放，特殊骨骼跨帧挂载稳定性，缩放回放，IK 骨长保持与胶囊投影。已重新生成四个既有示例 .anim；保留原专用 Idle.anim 与原 FBX。
+
+EldenMovementToAnbi 直接导出
+配置：Assets/RawData/Anim/1000/EldenMovementToAnbi.asset。目标参考姿态作为子资源保存在该配置内，包含下肢朝向、鞋底参考姿态和骨盆支撑高度修正；足部 IK 使用已保存的目标偏移，关闭离线启发式足锁。
+批量烘焙区域的逐片段导出设置保存数字名称及循环方式，更新同名动画保留 GUID。选择此配置后直接 Bake All Clips 即可更新 00000、20000 等 18 条 .anim，无需导出后的外部脚本修正。其他配置默认仍使用原名称与生成唯一文件名的方式。
+
+EldenMovementToAnbi 已启用 exportUnityRootMotion，18 条 RawData 与 Resource 动画均保留原生根运动。ControlComponent 接收 Display 每次 PlayableGraph.Evaluate 后的混合根增量，通过角色父节点 CharacterController.Move 应用；模型子节点不再重复移动。Action 时钟与片段以原速前进，循环仅重置事件时钟，方向切换延续相位，过渡读取目标 Action 的 blendIn。当前仅选跑步组（20100～20103），松键选择对应 RunStop（22100～22103），完成后回 00000；新输入可打断停步。站定且独立朝向变化超过 45 度时选 QuickTurn（26020/26030），根曲线无旋转时仍由代码插值朝向；角度、迟滞与混合长度为本项目实现参数，不声称等同原生引擎。
+
+攻击等带根骨骼姿态的片段：导出 Unity Root Motion 时可启用“根高度与倾斜保留为骨骼姿态”（preserveRootHeightAndTilt）。水平位移和 yaw 写入 RootT/RootQ；下蹲高度、俯仰、侧倾保留在骨骼姿态。此模式仅适合地面动作，跳跃需要单独设置垂直运动策略。目标 Generic Avatar 的运动根必须使用模型根，避免 Unity 再次从 Bip001 提取转向。角色1000的 anbiAvatar 已按模型根重建并保留GUID。现有移动配置默认关闭此选项，不改变移动重导出结果。Branch_01 从原始安比攻击FBX转换，运行时不再强制重置骨骼根。

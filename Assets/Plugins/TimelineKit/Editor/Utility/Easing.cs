@@ -1,7 +1,7 @@
 namespace TimelineKit
 {
-    using UnityEngine;
     using System;
+    using UnityEngine;
 
     public enum EaseType
     {
@@ -72,10 +72,9 @@ namespace TimelineKit
             BackInOut,
             BounceIn,
             BounceOut,
-            BounceInOut
+            BounceInOut,
         };
 
-        
         /// <summary>
         /// 返回曲线在某一时间t上的点
         /// </summary>
@@ -94,7 +93,7 @@ namespace TimelineKit
             Vector3 pos = new Vector3(x, y, z);
             return pos;
         }
-        
+
         public static float Ease(EaseType type, float from, float to, float t)
         {
             if (t <= 0)
@@ -109,7 +108,6 @@ namespace TimelineKit
 
             return Function(type)(from, to, t);
         }
-
 
         public static Vector3 Ease(EaseType type, Vector3 from, Vector3 to, float t)
         {
@@ -156,13 +154,12 @@ namespace TimelineKit
             return Color.LerpUnclamped(from, to, Function(type)(0, 1, t));
         }
 
-        
         public static float Difference(this float f, float a, float b)
         {
-            if (a > b) return -Mathf.Abs(a - b);
+            if (a > b)
+                return -Mathf.Abs(a - b);
             return Mathf.Abs(a - b);
         }
-
 
         public static float Linear(float from, float to, float t)
         {
@@ -265,7 +262,8 @@ namespace TimelineKit
             float value2;
             if ((t *= 2f) < 1f)
                 value2 = t * t * t;
-            else value2 = ((t -= 2f) * t * t + 2f);
+            else
+                value2 = ((t -= 2f) * t * t + 2f);
             return from + value * value2;
         }
 
@@ -350,7 +348,9 @@ namespace TimelineKit
         {
             t = Mathf.Clamp01(t);
             float value = from.Difference(from, to);
-            float s, a = 0.1f, p = 0.4f;
+            float s,
+                a = 0.1f,
+                p = 0.4f;
             if (Mathf.Approximately(0, t))
                 return from;
             if (Mathf.Approximately(1f, t))
@@ -370,7 +370,9 @@ namespace TimelineKit
         {
             t = Mathf.Clamp01(t);
             float value = from.Difference(from, to);
-            float s, a = 0.1f, p = 0.4f;
+            float s,
+                a = 0.1f,
+                p = 0.4f;
             if (Mathf.Approximately(0, t))
                 return from;
             if (Mathf.Approximately(1f, t))
@@ -390,7 +392,9 @@ namespace TimelineKit
         {
             t = Mathf.Clamp01(t);
             float value = from.Difference(from, to);
-            float s, a = 0.1f, p = 0.4f;
+            float s,
+                a = 0.1f,
+                p = 0.4f;
             if (Mathf.Approximately(0, t))
                 return from;
             if (Mathf.Approximately(1f, t))
@@ -451,7 +455,8 @@ namespace TimelineKit
             float value2;
             if (t < 0.5f)
                 value2 = BounceIn(0f, 1f, t * 2f) * 0.5f;
-            else value2 = BounceOut(0f, 1f, t * 2f - 1f) * 0.5f + 0.5f;
+            else
+                value2 = BounceOut(0f, 1f, t * 2f - 1f) * 0.5f + 0.5f;
             return from + value * value2;
         }
 

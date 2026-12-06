@@ -20,13 +20,15 @@ namespace TimelineKit
             return time - directable.StartTime;
         }
 
-        public static bool CanScale(this Clip directable) => !directable.IsSignal;
+        public static bool CanScale(this Clip directable) => directable.CanResize;
 
         public static Clip GetPreviousSibling(this Clip directable)
         {
             if (directable.Parent != null)
             {
-                return directable.Parent.Clips.LastOrDefault(d => d != directable && !d.IsSignal && TimelineTime.IsBefore(d.StartTime, directable.StartTime));
+                return directable.Parent.Clips.LastOrDefault(d =>
+                    d != directable && !d.IsSignal && TimelineTime.IsBefore(d.StartTime, directable.StartTime)
+                );
             }
 
             return null;
@@ -48,53 +50,12 @@ namespace TimelineKit
         {
             if (directable.Parent != null)
             {
-                return directable.Parent.Clips.FirstOrDefault(d => d != directable && !d.IsSignal && TimelineTime.IsAfter(d.StartTime, directable.StartTime));
+                return directable.Parent.Clips.FirstOrDefault(d =>
+                    d != directable && !d.IsSignal && TimelineTime.IsAfter(d.StartTime, directable.StartTime)
+                );
             }
 
             return null;
-        }
-
-        /// <summary>
-        /// 返回剪辑的上一个循环长度
-        /// </summary>
-        /// <param name="clip"></param>
-        /// <returns></returns>
-        public static float GetPreviousLoopLocalTime(this ISubClipContainable clip)
-        {
-            float clipLength = 0;
-            if (clip is DirectableAsset directableAsset)
-            {
-                clipLength = directableAsset.GetLength();
-            }
-
-            var loopLength = clip.SubClipLength / clip.SubClipSpeed;
-            if (clipLength > loopLength)
-            {
-                var mod = (clipLength - clip.SubClipOffset) % loopLength;
-                var aproxZero = Mathf.Abs(mod) < 0.01f;
-                return clipLength - (aproxZero ? loopLength : mod);
-            }
-
-            return clipLength;
-        }
-
-        /// <summary>
-        /// 返回剪辑的下一个循环长度
-        /// </summary>
-        /// <param name="clip"></param>
-        /// <returns></returns>
-        public static float GetNextLoopLocalTime(this ISubClipContainable clip)
-        {
-            float clipLength = 0;
-            if (clip is DirectableAsset directableAsset)
-            {
-                clipLength = directableAsset.GetLength();
-            }
-
-            var loopLength = clip.SubClipLength / clip.SubClipSpeed;
-            var mod = (clipLength - clip.SubClipOffset) % loopLength;
-            var aproxZero = Mathf.Abs(mod) < 0.01f || Mathf.Abs(loopLength - mod) < 0.01f;
-            return clipLength + (aproxZero ? loopLength : (loopLength - mod));
         }
     }
 }

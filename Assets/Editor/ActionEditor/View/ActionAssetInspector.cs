@@ -26,9 +26,13 @@ namespace GameEditor.ActionEditor
 
         private static void DrawOpenButton(Editor editor)
         {
-            if (editor.target is TextAsset source && editor.targets.Length == 1
+            if (
+                editor.target is TextAsset source
+                && editor.targets.Length == 1
                 && documents.GetValue(source, asset => new Document(asset)).IsActionAsset
-                && GUILayout.Button("Open Action Editor") && ActionEditorWindow.OpenAsset(source))
+                && GUILayout.Button("Open Action Editor")
+                && ActionEditorWindow.OpenAsset(source)
+            )
             {
                 GUIUtility.ExitGUI();
             }

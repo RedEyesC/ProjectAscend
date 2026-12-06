@@ -8,8 +8,10 @@ namespace TimelineKit
     {
         [SerializeField]
         private float startTime;
+
         [SerializeField]
         private float length = 1f;
+
         [SerializeField]
         private ClipType clipType;
 
@@ -20,6 +22,8 @@ namespace TimelineKit
         }
 
         public bool IsSignal => Type == ClipType.Signal;
+
+        public virtual bool CanResize => !IsSignal;
 
         public virtual Track Parent
         {
@@ -67,10 +71,16 @@ namespace TimelineKit
             }
         }
 
-        public bool Crossed(float from, float to) => IsSignal && IsActive
-            && (from < to ? from < StartTime && StartTime <= to : to <= StartTime && StartTime < from);
+        public bool Crossed(float from, float to) =>
+            IsSignal && IsActive && (from < to ? from < StartTime && StartTime <= to : to <= StartTime && StartTime < from);
+
+        // Persist resource-derived durations instead of the obsolete backing value.
+        internal void SynchronizeSerializedLength()
+        {
+            if (!IsSignal && !CanResize)
+                length = Length;
+        }
 
         public virtual bool isValid => false;
-
     }
 }

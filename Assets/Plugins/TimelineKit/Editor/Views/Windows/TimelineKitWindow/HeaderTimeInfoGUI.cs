@@ -5,7 +5,24 @@ namespace TimelineKit
 {
     public partial class TimelineKitWindow
     {
-        private static readonly float[] TickIntervals = { 0.1f, 0.5f, 1, 5, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 250000, 500000 };
+        private static readonly float[] TickIntervals =
+        {
+            0.1f,
+            0.5f,
+            1,
+            5,
+            10,
+            50,
+            100,
+            500,
+            1000,
+            5000,
+            10000,
+            50000,
+            100000,
+            250000,
+            500000,
+        };
 
         private static Color TickColor => EditorGUIUtility.isProSkin ? Color.white.WithAlpha(0.55f) : Color.black.WithAlpha(0.55f);
 
@@ -85,11 +102,9 @@ namespace TimelineKit
 
         private float TimeToGuideX(float time) => Mathf.Clamp(TimeToPos(time), 0, view.CenterRect.width - 1);
 
-        private Rect PlayheadRect(Rect ruler) =>
-            new Rect(ruler.x + TimeToGuideX(player.CurrentTime) - 3, ruler.yMax - 17, 7, 15);
+        private Rect PlayheadRect(Rect ruler) => new Rect(ruler.x + TimeToGuideX(player.CurrentTime) - 3, ruler.yMax - 17, 7, 15);
 
-        private Rect DurationHandleRect(Rect ruler) =>
-            new Rect(ruler.x + TimeToGuideX(asset.Length) - 5, ruler.yMax - 12, 6, 12);
+        private Rect DurationHandleRect(Rect ruler) => new Rect(ruler.x + TimeToGuideX(asset.Length) - 5, ruler.yMax - 12, 6, 12);
 
         private static void DrawRulerPlayhead(Rect rect)
         {

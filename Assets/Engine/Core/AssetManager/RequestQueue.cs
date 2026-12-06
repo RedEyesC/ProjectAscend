@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace GameFramework.Asset
 {
@@ -33,6 +33,10 @@ namespace GameFramework.Asset
             for (var index = 0; index < _processing.Count; index++)
             {
                 var item = _processing[index];
+                // A completed pooled request can be released and reused before this queue
+                // removes its old entry. Enqueue keeps that entry, so start its new load here.
+                if (item.status == Request.Status.Wait)
+                    item.Start();
                 if (item.Update())
                     continue;
                 _processing.RemoveAt(index);

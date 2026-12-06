@@ -1,4 +1,3 @@
-
 namespace TimelineKit
 {
     public interface IDirectableTimePointer
@@ -29,7 +28,8 @@ namespace TimelineKit
 
         void IDirectableTimePointer.TriggerForward(float currentTime, float previousTime)
         {
-            if (!target.directable.IsActive) return;
+            if (!target.directable.IsActive)
+                return;
             if (currentTime >= target.directable.StartTime)
             {
                 if (!triggered)
@@ -43,7 +43,8 @@ namespace TimelineKit
 
         public void Update(float currentTime, float previousTime)
         {
-            if (!target.directable.IsActive) return;
+            if (!target.directable.IsActive)
+                return;
             if (currentTime >= target.directable.StartTime && currentTime < target.directable.EndTime)
             {
                 var deltaMoveClip = target.directable.StartTime - lastTargetStartTime;
@@ -85,7 +86,8 @@ namespace TimelineKit
 
         void IDirectableTimePointer.TriggerForward(float currentTime, float previousTime)
         {
-            if (!target.directable.IsActive) return;
+            if (!target.directable.IsActive)
+                return;
             if (currentTime >= target.directable.EndTime)
             {
                 if (!triggered)
@@ -97,12 +99,7 @@ namespace TimelineKit
             }
         }
 
-
-        public void Update(float currentTime, float previousTime)
-        {
-            
-        }
-
+        public void Update(float currentTime, float previousTime) { }
 
         void IDirectableTimePointer.TriggerBackward(float currentTime, float previousTime)
         {

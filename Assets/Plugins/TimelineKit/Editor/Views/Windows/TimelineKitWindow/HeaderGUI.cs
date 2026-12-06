@@ -119,17 +119,24 @@ namespace TimelineKit
             if (GUILayout.Button(assetMenu, EditorStyles.toolbarButton, GUILayout.Width(22)))
             {
                 var menu = new GenericMenu();
-                menu.AddItem(new GUIContent("Open JSON"), false, () =>
-                    EditorGUIUtility.ShowObjectPicker<TextAsset>(assetSource as TextAsset, false, "t:TextAsset", GetInstanceID()));
+                menu.AddItem(
+                    new GUIContent("Open JSON"),
+                    false,
+                    () => EditorGUIUtility.ShowObjectPicker<TextAsset>(assetSource as TextAsset, false, "t:TextAsset", GetInstanceID())
+                );
                 menu.AddItem(new GUIContent(Lan.AssetProperties), false, () => SelectedObject = asset);
                 var selectedTarget = Selection.activeGameObject;
                 if (selectedTarget != null && selectedTarget.scene.IsValid())
                 {
-                    menu.AddItem(new GUIContent("Use Selected Preview Target"), selectedTarget == previewTarget, () =>
-                    {
-                        previewTarget = selectedTarget;
-                        player.InvalidatePreview(rebuild: true);
-                    });
+                    menu.AddItem(
+                        new GUIContent("Use Selected Preview Target"),
+                        selectedTarget == previewTarget,
+                        () =>
+                        {
+                            previewTarget = selectedTarget;
+                            player.InvalidatePreview(rebuild: true);
+                        }
+                    );
                 }
 
                 menu.ShowAsContext();

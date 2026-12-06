@@ -7,7 +7,8 @@ using UnityEngine.Playables;
 
 namespace TimelineKit
 {
-    public abstract class PreviewBase<T> : PreviewBase where T : DirectableAsset
+    public abstract class PreviewBase<T> : PreviewBase
+        where T : DirectableAsset
     {
         public T clip => (T)directable;
     }
@@ -26,10 +27,15 @@ namespace TimelineKit
         public virtual void SetTarget(DirectableAsset target) => directable = target;
 
         public virtual void Enter() { }
+
         public virtual void Exit() { }
+
         public virtual void ReverseEnter() { }
+
         public virtual void Reverse() { }
+
         public virtual void OnSignal(bool reverse) { }
+
         public abstract void Update(float time, float previousTime);
     }
 
@@ -42,8 +48,7 @@ namespace TimelineKit
             internal readonly float Time;
             internal readonly IEnumerable<EditorCurveBinding> Bindings;
 
-            internal AnimationSample(AnimationClip animation, float start, float time,
-                IEnumerable<EditorCurveBinding> bindings)
+            internal AnimationSample(AnimationClip animation, float start, float time, IEnumerable<EditorCurveBinding> bindings)
             {
                 Animation = animation;
                 Start = start;
@@ -75,8 +80,7 @@ namespace TimelineKit
             this.resolveAnimation = resolveAnimation;
         }
 
-        public AnimationClip ResolveAnimation(string path) =>
-            string.IsNullOrEmpty(path) ? null : resolveAnimation(path);
+        public AnimationClip ResolveAnimation(string path) => string.IsNullOrEmpty(path) ? null : resolveAnimation(path);
 
         internal void BindTarget() => Target = resolveTarget();
 
@@ -110,16 +114,14 @@ namespace TimelineKit
             return true;
         }
 
-        public void QueueAnimation(AnimationClip animation, float start, float time,
-            IEnumerable<EditorCurveBinding> bindings)
+        public void QueueAnimation(AnimationClip animation, float start, float time, IEnumerable<EditorCurveBinding> bindings)
         {
             queuedAnimation = new AnimationSample(animation, start, time, bindings);
         }
 
         private bool BeginAnimationSampling()
         {
-            if (Target == null || Application.isPlaying
-                || (Owners.TryGetValue(Target, out var owner) && owner != this))
+            if (Target == null || Application.isPlaying || (Owners.TryGetValue(Target, out var owner) && owner != this))
             {
                 return false;
             }
@@ -199,7 +201,8 @@ namespace TimelineKit
             var inverse = Quaternion.Inverse(rotation);
             root.SetPositionAndRotation(
                 OriginPosition + OriginRotation * (inverse * (root.position - position)),
-                OriginRotation * (inverse * root.rotation));
+                OriginRotation * (inverse * root.rotation)
+            );
         }
 
         private void PrepareAnimationGraph(Animator animator, AnimationClip animation)
@@ -237,7 +240,8 @@ namespace TimelineKit
 
         private void DestroyAnimationGraph()
         {
-            if (animationGraph.IsValid()) animationGraph.Destroy();
+            if (animationGraph.IsValid())
+                animationGraph.Destroy();
             animationAnimator = null;
         }
 

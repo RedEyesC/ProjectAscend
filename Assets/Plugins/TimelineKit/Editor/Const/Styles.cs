@@ -30,17 +30,13 @@ namespace TimelineKit
 
         private static GUISkin styleSheet;
 
-        public static Color TrackHeaderSelection => EditorGUIUtility.isProSkin
-            ? new Color32(55, 99, 151, 255)
-            : new Color32(88, 139, 197, 255);
+        public static Color TrackHeaderSelection =>
+            EditorGUIUtility.isProSkin ? new Color32(55, 99, 151, 255) : new Color32(88, 139, 197, 255);
 
-        public static Color TrackLaneSelection => EditorGUIUtility.isProSkin
-            ? new Color(0.33f, 0.56f, 0.83f, 0.26f)
-            : new Color(0.26f, 0.48f, 0.76f, 0.22f);
+        public static Color TrackLaneSelection =>
+            EditorGUIUtility.isProSkin ? new Color(0.33f, 0.56f, 0.83f, 0.26f) : new Color(0.26f, 0.48f, 0.76f, 0.22f);
 
-        public static Color DurationMarker => EditorGUIUtility.isProSkin
-            ? new Color32(106, 148, 190, 255)
-            : new Color32(53, 95, 149, 255);
+        public static Color DurationMarker => EditorGUIUtility.isProSkin ? new Color32(106, 148, 190, 255) : new Color32(53, 95, 149, 255);
 
         public const float VERTICAL_SCROLLBAR_WIDTH = 16;
 
@@ -57,11 +53,9 @@ namespace TimelineKit
         /// <summary>
         /// 组高
         /// </summary>
-
         /// <summary>
         /// 组右边距
         /// </summary>
-
         /// <summary>
         /// 第一个组上边距
         /// </summary>

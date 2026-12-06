@@ -37,6 +37,12 @@ namespace BlackRail.Retargeting
         public bool avoidBody;
         public float clearance=.03f;
     }
+    [Serializable] public class ClipExportSettings
+    {
+        public AnimationClip clip;
+        public string outputName;
+        public bool overrideLoop, loopTime;
+    }
     public class RetargetProfile : ScriptableObject
     {
         public GameObject sourceModel, targetModel;
@@ -53,9 +59,13 @@ namespace BlackRail.Retargeting
         public bool alignArmAndHandReference = true;
         public RootMotionMode rootMotion = RootMotionMode.Transfer;
         public string sourceRoot, targetRoot;
+        public bool exportUnityRootMotion;
+        public bool preserveRootHeightAndTilt;
         public bool autoScaleTranslation = true, horizontal = true, vertical = true, transferRootRotation = true;
         public float translationScale = 1, frameRate = 30;
         public CurveInterpolation interpolation = CurveInterpolation.Linear;
         public string outputFolder = "Assets/RetargetedAnimations";
+        public List<ClipExportSettings> clipExports = new List<ClipExportSettings>();
+        public bool overwriteExistingClips;
     }
 }

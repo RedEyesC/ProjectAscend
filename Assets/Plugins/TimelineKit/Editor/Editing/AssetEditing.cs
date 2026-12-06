@@ -33,9 +33,7 @@ namespace TimelineKit
             }
 
             var track = (Track)Activator.CreateInstance(type);
-            track.Name = string.IsNullOrEmpty(trackName)
-                ? type.RTGetAttribute<NameAttribute>(true)?.name ?? type.Name
-                : trackName;
+            track.Name = string.IsNullOrEmpty(trackName) ? type.RTGetAttribute<NameAttribute>(true)?.name ?? type.Name : trackName;
             track.Parent = asset;
             asset.Tracks.Add(track);
             return track;
@@ -51,8 +49,7 @@ namespace TimelineKit
 
         public static bool CanMoveTrack(this Asset asset, Track track, int index)
         {
-            if (track?.Parent != asset
-                || track.IsLocked || asset.IsLocked || index < 0 || index > asset.Tracks.Count)
+            if (track?.Parent != asset || track.IsLocked || asset.IsLocked || index < 0 || index > asset.Tracks.Count)
             {
                 return false;
             }
@@ -92,6 +89,5 @@ namespace TimelineKit
             asset.Tracks.Add(copy);
             return copy;
         }
-
     }
 }

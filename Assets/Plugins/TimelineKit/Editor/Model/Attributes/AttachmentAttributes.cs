@@ -20,8 +20,5 @@ namespace TimelineKit
     /// 父节点内唯一性
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class UniqueAttribute : Attribute
-    {
-    }
-
+    public class UniqueAttribute : Attribute { }
 }

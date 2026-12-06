@@ -1,5 +1,3 @@
-
-
 namespace TimelineKit
 {
     public enum ClipType
@@ -7,5 +5,4 @@ namespace TimelineKit
         Range,
         Signal,
     }
-
 }

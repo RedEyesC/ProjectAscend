@@ -50,7 +50,8 @@ namespace TimelineKit
             return asset;
         }
 
-        public static T Clone<T>(T node) where T : DirectableAsset
+        public static T Clone<T>(T node)
+            where T : DirectableAsset
         {
             var json = new StringBuilder();
             WriteNode(json, node, 0);
@@ -67,6 +68,9 @@ namespace TimelineKit
                 json.Append(fieldIndent).Append("\"format\": \"").Append(Format).AppendLine("\",");
                 json.Append(fieldIndent).Append("\"version\": ").Append(Version).AppendLine(",");
             }
+
+            if (node is Clip clip)
+                clip.SynchronizeSerializedLength();
 
             var typeName = node.GetType().FullName.Replace("\\", "\\\\").Replace("\"", "\\\"");
             json.Append(fieldIndent).Append("\"type\": \"").Append(typeName).AppendLine("\",");
@@ -133,8 +137,8 @@ namespace TimelineKit
             return node;
         }
 
-        private static void ReadChildren<T>(
-            Dictionary<string, string> fields, string key, List<T> children, DirectableAsset parent) where T : DirectableAsset
+        private static void ReadChildren<T>(Dictionary<string, string> fields, string key, List<T> children, DirectableAsset parent)
+            where T : DirectableAsset
         {
             foreach (var value in new Reader(Required(fields, key)).ReadArray())
             {
@@ -152,7 +156,9 @@ namespace TimelineKit
         private static Type ReadType(Dictionary<string, string> fields)
         {
             var name = new Reader(Required(fields, "type")).ReadString();
-            var type = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType(name, false))
+            var type = AppDomain
+                .CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType(name, false))
                 .FirstOrDefault(found => found != null);
             if (type == null || type.IsAbstract || type.ContainsGenericParameters || !typeof(DirectableAsset).IsAssignableFrom(type))
             {
@@ -184,8 +190,7 @@ namespace TimelineKit
                         var key = ReadString();
                         Expect(':');
                         fields[key] = ReadValue();
-                    }
-                    while (Take(','));
+                    } while (Take(','));
 
                     Expect('}');
                 }
@@ -202,8 +207,7 @@ namespace TimelineKit
                     do
                     {
                         yield return ReadValue();
-                    }
-                    while (Take(','));
+                    } while (Take(','));
 
                     Expect(']');
                 }
@@ -268,8 +272,13 @@ namespace TimelineKit
                     throw InvalidJson();
                 }
 
-                while (position < text.Length && !char.IsWhiteSpace(text[position])
-                       && text[position] != ',' && text[position] != '}' && text[position] != ']')
+                while (
+                    position < text.Length
+                    && !char.IsWhiteSpace(text[position])
+                    && text[position] != ','
+                    && text[position] != '}'
+                    && text[position] != ']'
+                )
                 {
                     position++;
                 }
@@ -312,17 +321,32 @@ namespace TimelineKit
 
                 switch (text[position++])
                 {
-                    case '"': return '"';
-                    case '\\': return '\\';
-                    case '/': return '/';
-                    case 'b': return '\b';
-                    case 'f': return '\f';
-                    case 'n': return '\n';
-                    case 'r': return '\r';
-                    case 't': return '\t';
+                    case '"':
+                        return '"';
+                    case '\\':
+                        return '\\';
+                    case '/':
+                        return '/';
+                    case 'b':
+                        return '\b';
+                    case 'f':
+                        return '\f';
+                    case 'n':
+                        return '\n';
+                    case 'r':
+                        return '\r';
+                    case 't':
+                        return '\t';
                     case 'u':
-                        if (position + 4 <= text.Length && ushort.TryParse(text.Substring(position, 4),
-                                NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code))
+                        if (
+                            position + 4 <= text.Length
+                            && ushort.TryParse(
+                                text.Substring(position, 4),
+                                NumberStyles.AllowHexSpecifier,
+                                CultureInfo.InvariantCulture,
+                                out var code
+                            )
+                        )
                         {
                             position += 4;
                             return (char)code;
@@ -374,5 +398,4 @@ namespace TimelineKit
             private FormatException InvalidJson() => new FormatException($"Invalid timeline JSON at character {position + 1}.");
         }
     }
-
 }

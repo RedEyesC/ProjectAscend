@@ -65,11 +65,13 @@ namespace TimelineKit
 
             if (previewDirty)
             {
-                pointers.Sort((left, right) =>
-                {
-                    var order = left.time.CompareTo(right.time);
-                    return order != 0 ? order : left.order.CompareTo(right.order);
-                });
+                pointers.Sort(
+                    (left, right) =>
+                    {
+                        var order = left.time.CompareTo(right.time);
+                        return order != 0 ? order : left.order.CompareTo(right.order);
+                    }
+                );
                 signals = signals.OrderBy(signal => signal.StartTime).ToList();
             }
 
@@ -181,7 +183,8 @@ namespace TimelineKit
                     if (item is Clip signal && signal.IsSignal)
                     {
                         signals.Add(signal);
-                        if (preview != null) signalPreviews.Add(signal, preview);
+                        if (preview != null)
+                            signalPreviews.Add(signal, preview);
                     }
                     else if (preview != null)
                     {
@@ -199,9 +202,12 @@ namespace TimelineKit
         private static Dictionary<Type, Type> FindPreviewTypes()
         {
             var types = new Dictionary<Type, Type>();
-            foreach (var type in TypeCache.GetTypesWithAttribute<CustomPreviewAttribute>()
-                         .Where(type => !type.IsAbstract && typeof(PreviewBase).IsAssignableFrom(type))
-                         .OrderBy(type => type.FullName, StringComparer.Ordinal))
+            foreach (
+                var type in TypeCache
+                    .GetTypesWithAttribute<CustomPreviewAttribute>()
+                    .Where(type => !type.IsAbstract && typeof(PreviewBase).IsAssignableFrom(type))
+                    .OrderBy(type => type.FullName, StringComparer.Ordinal)
+            )
             {
                 foreach (CustomPreviewAttribute attribute in type.GetCustomAttributes(typeof(CustomPreviewAttribute), false))
                 {

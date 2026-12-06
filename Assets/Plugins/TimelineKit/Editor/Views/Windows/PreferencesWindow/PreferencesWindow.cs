@@ -13,14 +13,16 @@ namespace TimelineKit
             ("30 帧", 0f, 30),
             ("60 帧", 0f, 60),
         };
+
         public static void Show(Rect rect)
         {
             var menu = new GenericMenu();
             foreach (var step in TimeStepOptions)
             {
-                var selected = step.FrameRate > 0
-                    ? Prefs.DisplayFrames && Prefs.frameRate == step.FrameRate
-                    : !Prefs.DisplayFrames && TimelineTime.AreEqual(Prefs.snapInterval, step.Seconds);
+                var selected =
+                    step.FrameRate > 0
+                        ? Prefs.DisplayFrames && Prefs.frameRate == step.FrameRate
+                        : !Prefs.DisplayFrames && TimelineTime.AreEqual(Prefs.snapInterval, step.Seconds);
                 menu.AddItem(new GUIContent(step.Label), selected, () => SelectTimeStep(step.Seconds, step.FrameRate));
             }
 

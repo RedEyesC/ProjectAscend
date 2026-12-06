@@ -1,4 +1,4 @@
-﻿using GameFramework.Input;
+using GameFramework.Input;
 
 namespace GameLogic
 {

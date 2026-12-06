@@ -68,7 +68,6 @@ namespace TimelineKit
 
         public override float EndTime => Parent != null ? Parent.Length : 0;
 
-
         public void SortClips()
         {
             for (var i = 1; i < Clips.Count; i++)
@@ -80,6 +79,5 @@ namespace TimelineKit
                 }
             }
         }
-
     }
 }
