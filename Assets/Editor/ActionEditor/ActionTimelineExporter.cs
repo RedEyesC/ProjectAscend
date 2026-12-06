@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using GameFramework.Action;
-using TrackEditor;
+using LitJson;
+using TimelineKit;
 using UnityEditor;
 using UnityEngine;
 
@@ -46,7 +47,13 @@ namespace GameEditor.ActionEditor
                 }
                 else if (item is ActionEventClip clip)
                 {
-                    events.Add(clip.ExportEvent());
+                    var parameters = new JsonData
+                    {
+                        ["param0"] = clip.EventParam0,
+                        ["param1"] = clip.EventParam1,
+                        ["param2"] = clip.EventParam2,
+                    };
+                    events.Add(new ActionTimelineData.Event(clip.StartTime, clip.EndTime, clip.EventKey, parameters));
                 }
             }
 

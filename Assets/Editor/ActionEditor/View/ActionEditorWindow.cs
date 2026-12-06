@@ -1,10 +1,10 @@
-using TrackEditor;
+using TimelineKit;
 using UnityEditor;
 using UnityEngine;
 
 namespace GameEditor.ActionEditor
 {
-    public class ActionEditorWindow : TrackEditorWindow
+    public class ActionEditorWindow : TimelineKitWindow
     {
         public static bool OpenAsset(TextAsset source) => AssetStorage.TryOpen<ActionAsset, ActionEditorWindow>(source);
 

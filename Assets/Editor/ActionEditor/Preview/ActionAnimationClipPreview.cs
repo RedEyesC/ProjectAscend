@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using TrackEditor;
+using TimelineKit;
 using UnityEditor;
 using UnityEngine;
 
 namespace GameFramework.Action
 {
-    [TrackEditor.CustomPreview(typeof(ActionAnimationClip))]
+    [TimelineKit.CustomPreview(typeof(ActionAnimationClip))]
     public class ActionAnimationClipPreview : PreviewBase<ActionAnimationClip>
     {
         private AnimationClip animation;

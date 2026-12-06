@@ -4,14 +4,14 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using GameEditor.Utility;
-using TrackEditor;
+using TimelineKit;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
 namespace GameFramework.Action
 {
-    [TrackEditor.CustomPreview(typeof(ActionAttackEventClip))]
+    [TimelineKit.CustomPreview(typeof(ActionAttackEventClip))]
     public class ActionAttackEventClipPreview : PreviewBase<ActionAttackEventClip>
     {
         private const int CapsuleType = 1;
