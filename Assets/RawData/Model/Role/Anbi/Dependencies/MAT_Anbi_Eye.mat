@@ -1,0 +1,348 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 6
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: "MAT_Anbi_Eye"
+  m_Shader: {fileID: 4800000, guid: 77f47d184d335803aa50bbb0f915f84b, type: 3}
+  m_ShaderKeywords: _CHAR_ENABLE_ANY_HIT
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - CharacterOutlineFXDeferred
+  - CharacterOutlineDeferred
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+      _CharacterOverlayTex:
+        m_Texture: {fileID: 2800000, guid: 98da50deb724e5aec6266b6c7751d04e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _BlockMaskTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _ChannelMixTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _CharacterRampTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _EyeColorMap:
+        m_Texture: {fileID: 2800000, guid: f09551b67a5344e4ab936d57cb5ddc39, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _LightTex:
+        m_Texture: {fileID: 2800000, guid: 7d1fe7bea59f23c4dac9a20cafe9acc9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _MainTex:
+        m_Texture: {fileID: 2800000, guid: e05c4ffbe6b09f74dadb5d84c3323ef5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _MatCapBumpMapFx:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _MatCapTexFx:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _OverrideOutlineTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _OverrideRimGlowTexFX:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _ScreenMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _ScreenTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _SecondaryEmissionMaskTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _SecondaryEmissionTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _SpecialWeaponEmissionMaskTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _SpecialWeaponEmissionTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _StretchMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+      _TransitionTex:
+        m_Texture: {fileID: 2800000, guid: 0127a7bf82d43944cabcea7032f115d3, type: 3}
+        m_Scale: {x: 1E-05, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Floats:
+      RecoveredOverlayStrength: 1
+      _AbnormalProperty: 0
+      _AbnormalPropertyBurn: 0
+      _AbnormalPropertyElectro: 0
+      _AbnormalPropertyFreeze: 0
+      _AdditionalLightIntensity: 1
+      _AlbedoSmoothness: 0.05
+      _AlphaClip: 0
+      _AlphaDstBlend: 1
+      _AlphaSrcBlend: 8
+      _AmbientColorScale: 1
+      _BShift: 0
+      _Blink: 0
+      _BlinkFrequency: 1
+      _BrightMultiplier: 1
+      _BrightMultiplier2: 1
+      _CameraToLightRadian: 0
+      _ChannelMixerUsingUV4: 0
+      _CharEnableAnyHit: 1
+      _CharacterSimplify: 0
+      _CharacterStencil: 128
+      _ClipPlane: 0
+      _ClipPlaneXZ: 0
+      _ColorBlocks: 0
+      _Cutoff: 0.5
+      _DarkAOScale: 0.5
+      _DiffuseFade: 1
+      _DiffuseFade2: 1
+      _DiffuseFade3: 1
+      _DiffuseFade4: 1
+      _DiffuseFade5: 1
+      _Dither: 0
+      _DitherAlpha: 1
+      _DitherAlpha2: 1
+      _DstBlend: 10
+      _EnableAnyHit: 1
+      _FixedLightDirection: 0
+      _FresnelFlashing: 4
+      _FresnelMaskWidth: 5
+      _FresnelWidth: 3.5
+      _GShift: 0
+      _Glitch: 0
+      _HalfResAlphaDstBlend: 0
+      _HalfResAlphaSrcBlend: 7
+      _HalfResDstBlend: 5
+      _HalfResSrcBlend: 1
+      _HardLight: 0
+      _HardLightWidth: 0
+      _IgnoreTimeScale: 0
+      _IterateOver: 1
+      _LerpPosition: 0.5
+      _LightDirectionFromCamera: 0
+      _LightMapUVFlip: 0
+      _LightSource: 0
+      _LineBrightness: 1
+      _LineGlitch: 0
+      _LineThresholdMax: 0.2
+      _LineThresholdMin: 0
+      _MaskTexFactor: 1
+      _MatCap: 0
+      _MatCapAlphaBurstFx: 1
+      _MatCapBlendModeFx: 0
+      _MatCapBumpScaleFx: 1
+      _MatCapColorBurstFx: 1
+      _MatCapFX: 0
+      _MatCapNormalUSpeedFx: 0
+      _MatCapNormalVSpeedFx: 0
+      _MatCapUSpeedFx: 0
+      _MatCapVSpeedFx: 0
+      _MaterialNum: 0
+      _MaxOutlineZOffset: 0.016
+      _MultiplyAlbedo: 1
+      _MultiplyAlbedoForCGLighting: 1
+      _MultiplySrcColor: 0
+      _NoiseScale: 1
+      _NormalThreshold: 0
+      _Outline: 1
+      _OutlineFX: 0
+      _OutlineWidth: 1
+      _OutlineWidthFX: 1
+      _OverlayTexScale: 1000
+      _Override: 0
+      _Override2Tone: 0
+      _Override2ToneBlendMode: 0
+      _Override2ToneMultiplyAlbedo: 0
+      _OverrideMainLightParam: 0
+      _OverrideMainLightParam2: 0
+      _OverrideOutline: 0
+      _OverrideOutlineUseUV2: 1
+      _OverrideRimGlow: 0
+      _OverrideRimGlowMode: 0
+      _OverrideRimGlowUseUV2: 0
+      _PerObjectShadowIntensity: 1
+      _PlaneClipReverse: 0
+      _PointSpace: 0
+      _PowMax: 1.5
+      _PowMin: 1.25
+      _PropertyMask2Channel: 0
+      _PropertyMask2UseUV2: 0
+      _PropertyMaskChannel: 0
+      _PropertyMaskUVFlipSpeed: 50
+      _PropertyMaskUseUV2: 0
+      _PropertyNormalUseUV2: 0
+      _PropertyTexUVFlipSpeed: 25
+      _PropertyTexUseUV2: 0
+      _PropertyType: 0
+      _RShift: 0
+      _RampSource: 0
+      _ReceiveAddShadows: 1
+      _ReceiveShadows: 1
+      _ReceiveStencilShadow: 0
+      _RenderType: 0
+      _ReversePlaneXZ: 0
+      _ScreenImage: 0
+      _ScreenMaskUV: 0
+      _ScreenScale: 1
+      _ScreenTexRotation: 0
+      _SecondaryEmission: 0
+      _SecondaryEmissionChannel: 0
+      _SecondaryEmissionChannelForCGLighting: 0
+      _SecondaryEmissionForCGLighting: 0
+      _SecondaryEmissionMaskChannel: 0
+      _SecondaryEmissionMaskChannelForCGLighting: 0
+      _SecondaryEmissionTexRotation: 0
+      _SecondaryEmissionTexRotationForCGLighting: 0
+      _SecondaryEmissionUseUV2: 0
+      _SecondaryEmissionUseUV2ForCGLighting: 0
+      _ShadowColorFadeByZ: 1
+      _ShadowNormalBias: 0.01
+      _ShadowZOffset: 0
+      _ShadowZOffsetWholeMesh: 0
+      _ShadowmapSmoothness: 0.5
+      _ShiftAngle: 120
+      _SoftLight: 0
+      _SoftLightWidth: 0
+      _Softness: 0
+      _SpecSocketBoneIndex: 0
+      _SpecSocketGPUAnimInstanceID: 0
+      _SpecSocketTotalNumberOfBones: 0
+      _SpecialWeaponEmission: 0
+      _SrcBlend: 1
+      _SssWidth: 0
+      _SssWidth2: 0
+      _Stencil: 1
+      _StencilComFunc: 0
+      _StencilReadMask: 1
+      _StretchDirection: 0
+      _StretchDistance: 0
+      _StretchPercentage: 0
+      _Surface: 0
+      _TabSelection: 0
+      _TransSpeed: 1
+      _Transition: 0
+      _TransitionCompletion: 0
+      _TransitionWidth: 0.1
+      _UseChannelMixer: 0
+      _UseClipPlane: 0
+      _UseFaceShadowPoint: 1
+      _UseInvSecondaryEmissionMask: 0
+      _UseOverlayTex: 0
+      _UseShadowFadeMask: 0
+      _UseVertexMaterialID: 0
+      _VertexOffset: 0.5
+      _VertexStretch: 0
+      _VolumeLutScale: 1
+      _ZTest: 3
+      _ZWrite: 0
+    m_Colors:
+      _AChannelColor: {r: 1, g: 0, b: 1, a: 1}
+      _AChannelColorPrecomputed: {r: 0, g: 1, b: 0, a: 1}
+      _AOParameters: {r: 1.25, g: 1.5, b: 1, a: 0.5}
+      _AmbientColorCG: {r: 0, g: 0, b: 0, a: 1}
+      _BChannelColor: {r: 0, g: 0, b: 1, a: 1}
+      _BChannelColorPrecomputed: {r: 1, g: 1, b: 0, a: 1}
+      _BlinkOpacity: {r: 0, g: 1, b: 0, a: 0}
+      _BlockColorA: {r: 1, g: 0, b: 0, a: 1}
+      _BlockColorB: {r: 0.5, g: 1, b: 0, a: 1}
+      _BlockColorC: {r: 0, g: 1, b: 1, a: 1}
+      _BlockColorD: {r: 0.5, g: 0, b: 1, a: 1}
+      _BlockMoveSpeed: {r: 66, g: 88, b: 0, a: 0}
+      _CharIgnoreHitThreshold: {r: 1, g: 1, b: 0, a: 0}
+      _CharacterMainLightData: {r: -1, g: 0, b: 0, a: 0}
+      _CharacterMainLightData1: {r: 0, g: 0, b: 0, a: 0}
+      _Color: {r: 1, g: 1, b: 1, a: 1}
+      _ColorA: {r: 1, g: 1, b: 1, a: 1}
+      _ColorB: {r: 0, g: 0, b: 0, a: 1}
+      _ColorOverrideAlbedo: {r: 0.7311321, g: 0.79741544, b: 1, a: 0.05882353}
+      _DecolorizationContrast: {r: 1, g: 1, b: 0, a: 0}
+      _DetailColor: {r: 0.384, g: 0.565, b: 1.498, a: 1}
+      _FaceShadowPoint: {r: 0, g: 0, b: 0, a: 0}
+      _FresnelColor: {r: 0, g: 0.2, b: 1.625, a: 1}
+      _GChannelColor: {r: 0, g: 1, b: 0, a: 1}
+      _GChannelColorPrecomputed: {r: 1, g: 0, b: 1, a: 1}
+      _HardLightColor: {r: 1, g: 1, b: 1, a: 1}
+      _HeadMatrixWS2OS0: {r: 1, g: 0, b: 0, a: 0}
+      _HeadMatrixWS2OS1: {r: 0, g: 1, b: 0, a: 0}
+      _HeadMatrixWS2OS2: {r: 0, g: 0, b: 1, a: 0}
+      _HeadMatrixWS2OS3: {r: 1, g: 1, b: 1, a: 0}
+      _LayerIDColor: {r: 1, g: 1, b: 1, a: 1}
+      _MainPunctualLightData: {r: 0, g: 0, b: 0, a: -1}
+      _MaskRChannelUVSpeed: {r: 1, g: 1, b: 0, a: 0}
+      _MatCapColorTintFx: {r: 1, g: 1, b: 1, a: 1}
+      _MiddlePointPosition: {r: 0, g: 0, b: 0, a: 0}
+      _OutlineColor: {r: 0.53773576, g: 0.3119882, b: 0.3119882, a: 1}
+      _OutlineColor2: {r: 0, g: 0, b: 0, a: 1}
+      _OutlineColorFX: {r: 0, g: 0, b: 0, a: 1}
+      _OverrideColor: {r: 0, g: 0, b: 0, a: 1}
+      _OverrideMainLightColor: {r: 1, g: 1, b: 1, a: 1}
+      _OverrideMainLightColor2: {r: 1, g: 1, b: 1, a: 1}
+      _OverrideOutlineColor: {r: 0, g: 0, b: 0, a: 1}
+      _OverrideRimGlowColor: {r: 1, g: 1, b: 1, a: 1}
+      _OverrideRimGlowSpeed: {r: 0, g: 0, b: 0, a: 0}
+      _PlaneXZScale: {r: 1, g: 1, b: 1, a: 1}
+      _PointPosition: {r: 0, g: 0, b: 0, a: 0}
+      _PropertyColor: {r: 2.635, g: 3.388, b: 23.968, a: 1}
+      _PropertyMask2UVSpeed: {r: 0, g: 0, b: 0, a: 0}
+      _PropertyMaskUVSpeed: {r: 8, g: 2, b: 0, a: 0}
+      _PropertyNormalUVSpeed: {r: 0, g: 0, b: 0, a: 0}
+      _PropertyTexUVSpeed: {r: 3, g: 3, b: 0, a: 0}
+      _RChannelColor: {r: 1, g: 0, b: 0, a: 1}
+      _RChannelColorPrecomputed: {r: 0, g: 1, b: 1, a: 1}
+      _RampTexParams0: {r: 0, g: 0, b: 0, a: 0}
+      _RampTexParams1: {r: 0, g: 0, b: 0, a: 0}
+      _ScreenColor: {r: 1, g: 1, b: 1, a: 1}
+      _ScreenImageUvMove: {r: 0, g: 0, b: 0, a: 0}
+      _ScreenTexRotationAxis: {r: 0.5, g: 0.5, b: 0, a: 0}
+      _SecondaryEmissionColor: {r: 1, g: 1, b: 1, a: 1}
+      _SecondaryEmissionColorForCGLighting: {r: 1, g: 1, b: 1, a: 1}
+      _SecondaryEmissionTexSpeed: {r: 0, g: 0, b: 0, a: 0}
+      _ShadowColor: {r: 0.87843144, g: 0.8000001, b: 0.8000001, a: 1}
+      _ShadowColor2: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+      _ShallowColor: {r: 0.9215687, g: 0.8862746, b: 0.8862746, a: 1}
+      _ShallowColor2: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+      _SoftLightColor: {r: 1, g: 1, b: 1, a: 1}
+      _SpecSocketBindPoseMat0: {r: 1, g: 0, b: 0, a: 0}
+      _SpecSocketBindPoseMat1: {r: 0, g: 1, b: 0, a: 0}
+      _SpecSocketBindPoseMat2: {r: 0, g: 0, b: 1, a: 0}
+      _SpecSocketBindPoseMat3: {r: 0, g: 0, b: 0, a: 1}
+      _SpecSocketPosOffset: {r: 0, g: 0, b: 0, a: 1}
+      _SpecialWeaponEmissionColor: {r: 1, g: 1, b: 1, a: 1}
+      _SpecialWeaponEmissionColor2: {r: 1, g: 1, b: 1, a: 1}
+      _SpecialWeaponEmissionTexSpeed: {r: 0, g: 0, b: 0, a: 0}
+      _SpecialWeaponMergeParam01: {r: 0, g: 0, b: 1, a: 0}
+      _SpecialWeaponMergeParam02: {r: 0, g: 0, b: 0, a: 0}
+      _SpecialWeaponMergeParam03: {r: 0, g: 0, b: 0, a: 1}
+      _StretchToPoint: {r: 0, g: 0, b: 0, a: 1}
+      _StretchVector: {r: 0, g: 0, b: 0, a: 0}
+      _TransitionColor: {r: 6.498019, g: 1.2741214, b: 1.2741214, a: 1}

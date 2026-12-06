@@ -1,0 +1,50 @@
+fileFormatVersion: 2
+guid: 9e1ffd20e7a52224106c3696d683a946
+ModelImporter:
+  serializedVersion: 21300
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_Anbi_Body"
+    second: {fileID: 2100000, guid: 1d80301de1307d64095d9e24fd7cb68d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_Anbi_Body_PlasticPack"
+    second: {fileID: 2100000, guid: 02c26275475f4944eb94a81b24e9058e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_Anbi_Eye"
+    second: {fileID: 2100000, guid: 77531f6edceda3c45bf2eec782edd35b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_Anbi_Face"
+    second: {fileID: 2100000, guid: 362d20f5671bb754a9b9aef416be64b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_Anbi_Hair"
+    second: {fileID: 2100000, guid: c85ee9682a6b119469c553692d40500d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_Anbi_Weapon_Fire"
+    second: {fileID: 2100000, guid: 2f60c6985dc56ab438a0c60bfe130070, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "MAT_HairShadow"
+    second: {fileID: 2100000, guid: 6980c32eec1520f4a9063350a88f1ad3, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    importBlendShapes: 1
+    useFileUnits: 1
+  importAnimation: 0
