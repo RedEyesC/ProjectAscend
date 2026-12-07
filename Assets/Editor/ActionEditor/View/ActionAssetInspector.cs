@@ -41,9 +41,6 @@ namespace GameEditor.ActionEditor
         [MenuItem("Assets/Create/ActionAsset", false, 30)]
         private static void CreateAsset() => AssetStorage.Create<ActionAsset>("New ActionAsset");
 
-        [MenuItem("Window/Action Editor")]
-        private static void OpenWindow() => ActionEditorWindow.ShowWindow<ActionEditorWindow>();
-
         [OnOpenAsset]
         private static bool OpenTimeline(int instanceId, int line) =>
             EditorUtility.InstanceIDToObject(instanceId) is TextAsset source && ActionEditorWindow.OpenAsset(source);
