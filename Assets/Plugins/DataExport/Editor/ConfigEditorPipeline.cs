@@ -8,13 +8,36 @@ using UnityEditor;
 namespace DataExport
 {
     /// <summary>
-    /// 编辑器入口。
-    /// 例如：
+    /// 编辑器入口，提供配置表导出的静态方法与右键菜单。
+    /// </summary>
+    /// <remarks>
+    /// 配置表规范：
+    /// 1. A1 单元格为定义格，必须以 ## 开头，多个参数用 ## 分隔；
+    ///    column 表示纵表，row 表示横表，默认为横表。
+    /// 2. 每行 A 列为 tag 格，tag 为 ## 时忽略当前行。
+    /// 3. 必须存在 tag 为 ##var 的标题定义行；标题定义行中除 tag 格外，以 ## 开头的列会被忽略。
+    /// 4. 支持类型：int、str、arrayInt、arrayStr。
+    ///
+    /// 生成参数（对应 Run 方法）：
+    /// -inputPath  必选，配置表根目录。
+    /// -outPath    必选，输出根目录。
+    /// -target     必选，配置表名，多个用 | 分隔，如 config1|config2。
+    /// -dataTarget 必选，输出格式，支持 json、bin，可同时输出 json|bin。
+    /// -conf       可选，配置定义文件；不传时直接以 target 作为表名读取 xlsx，
+    ///             并从 A1 的 mode_xxx、index_xxx 读取生成模式与主键。
+    ///
+    /// 定义文件（-conf）本身也是一张配置表（mode=list，index=name）：
+    /// name  指定生成名字。
+    /// input 指定读取的配置表文件。
+    /// mode  生成格式，支持 list、map。
+    /// index list 格式下指定主键，单主键 key1，多主键 key1,key2。
+    ///
+    /// 调用示例：
     /// ConfigEditorPipeline.Run("Assets/RawData/Config",
     ///     "Assets/Resource/Config",
     ///     "通用配置|文字",
     ///     "json|bin");
-    /// </summary>
+    /// </remarks>
     public static class ConfigEditorPipeline
     {
         public static string editorOutPath = "Assets/Resource/Config";
