@@ -41,6 +41,7 @@ namespace DataExport
     public static class ConfigEditorPipeline
     {
         public static string editorOutPath = "Assets/Resource/Config";
+        public static string editorCodePath = "Assets/Engine/Generated/Config";
         public static string editorTarget = "json";
         public static string editorConf = null;
 
@@ -72,7 +73,7 @@ namespace DataExport
                 return;
             }
 
-            Run(inputPath, editorOutPath, string.Join("|", targets), editorTarget, editorConf);
+            Run(inputPath, editorOutPath, editorCodePath, string.Join("|", targets), editorTarget, editorConf);
         }
 
         [MenuItem("Assets/Game Editor/导出配置表", true)]
@@ -90,12 +91,12 @@ namespace DataExport
             return false;
         }
 
-        public static void Run(string inputPath, string outPath, string target, string dataTarget, string conf = null)
+        public static void Run(string inputPath, string outPath, string codePath, string target, string dataTarget, string conf = null)
         {
             var watch = Stopwatch.StartNew();
             try
             {
-                ExportPip.Run(inputPath, outPath, target, dataTarget, conf);
+                ExportPip.Run(inputPath, outPath, codePath, target, dataTarget, conf);
             }
             catch (Exception e)
             {
@@ -112,6 +113,7 @@ namespace DataExport
                 foreach (var font in dataTarget.Split('|'))
                 {
                     log.AppendLine("  " + outPath.TrimEnd('/') + "/" + table + (font == "json" ? ".json" : ".bytes"));
+                    log.AppendLine("  " + codePath.TrimEnd('/') + "/" + table + ".cs");
                 }
             }
 

@@ -103,6 +103,7 @@ namespace DataExport
     public class Record
     {
         public Dictionary<object, object> Fields = new Dictionary<object, object>();
+        public readonly List<(string Name, string Type)> FieldTypes = new List<(string Name, string Type)>();
         public object Data;
 
         public Record(TitleRow titleRow, Dictionary<string, string> recordType)
@@ -114,6 +115,7 @@ namespace DataExport
             {
                 var type = title.GetSubTitle("type");
                 SetField(title.Name, DataType.TryParseValue(row[title.Index].Value, type));
+                FieldTypes.Add((title.Name, type));
             }
 
             Data = DataType.TryParseMode(recordType["mode"], Fields, recordType["index"]);

@@ -1,34 +1,29 @@
-using System.Collections.Generic;
-using GameFramework.Asset;
+using Generated.Config;
+using UnityEngine;
 
 namespace GameFramework.Config
 {
     public class ConfigManager : GameModule
     {
-        private static readonly string bundName = "Config";
-
-        private static Dictionary<string, ConfigBase> configMap = new Dictionary<string, ConfigBase>();
+        private static readonly string[] TableNames = { "Text", "Common", "AtkParm" };
 
         public override int priority => 7;
 
-        public static ConfigBase Get(string key)
+        public static void LoadConfig()
         {
-            if (!configMap.ContainsKey(key))
-            {
-                ConfigBase instance = new ConfigBase(bundName, key);
-                configMap[key] = instance;
-            }
+            IConfigReader reader = Application.isEditor
+                ? (IConfigReader)new JsonConfigReader(Application.dataPath + "/Assets/Resource/Config")
+                : new BinaryConfigReader();
 
-            return configMap[key];
+            reader.Load(TableNames);
+
+            //TextTable.Load(reader.GetTable("Text"));
+            //CommonTable.Load(reader.GetTable("Common"));
+            //AtkParmTable.Load(reader.GetTable("AtkParm"));
         }
+
+        public override void Start() { }
 
         public override void Destroy() { }
-
-        public override void Start()
-        {
-            AssetManager.LoadAllAssetAsync(bundName);
-        }
-
-        public static void LoadConfig() { }
     }
 }
