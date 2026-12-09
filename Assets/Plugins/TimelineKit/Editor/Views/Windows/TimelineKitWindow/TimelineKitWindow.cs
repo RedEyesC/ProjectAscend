@@ -72,12 +72,6 @@ namespace TimelineKit
             typeof(SceneView),
         };
 
-        [MenuItem("Window/TimelineKit")]
-        public static void ShowWindow()
-        {
-            ShowWindow<TimelineKitWindow>();
-        }
-
         public static void ShowWindow<TWindow>(UnityEngine.Object source = null)
             where TWindow : TimelineKitWindow => TryShowWindow<TWindow>(source);
 
