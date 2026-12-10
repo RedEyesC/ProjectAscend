@@ -2,6 +2,7 @@
 // 该文件由 DataExport 工具自动生成，请勿手动修改。
 // </auto-generated>
 using System.Collections.Generic;
+using GameFramework.Config;
 
 namespace Generated.Config
 {
@@ -26,11 +27,13 @@ namespace Generated.Config
         }
     }
 
-    public static class CommonTable
+    public sealed class CommonTable : IConfigTable
     {
-        public static Common Value;
+        public string TableName => "Common";
 
-        public static void Load(object tree)
+        public Common Value;
+
+        public void Load(object tree)
         {
             if (tree == null)
             {

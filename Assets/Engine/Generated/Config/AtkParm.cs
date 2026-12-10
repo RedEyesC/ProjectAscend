@@ -2,6 +2,7 @@
 // 该文件由 DataExport 工具自动生成，请勿手动修改。
 // </auto-generated>
 using System.Collections.Generic;
+using GameFramework.Config;
 
 namespace Generated.Config
 {
@@ -38,28 +39,82 @@ namespace Generated.Config
         }
     }
 
-    public static class AtkParmTable
+    public sealed class AtkParmTable : IConfigTable
     {
-        private static readonly Dictionary<int, AtkParm> _rows = new Dictionary<int, AtkParm>();
+        public string TableName => "AtkParm";
 
-        public static void Add(AtkParm row)
+        private readonly Dictionary<int, AtkParm> _rows = new Dictionary<int, AtkParm>();
+
+        public void Add(AtkParm row)
         {
             _rows[row.Id] = row;
         }
 
-        public static AtkParm Get(int key)
+        public AtkParm Get(int key)
         {
             return _rows.TryGetValue(key, out var row) ? row : null;
         }
 
-        public static int Count => _rows.Count;
+        public int? GetId(int key)
+        {
+            return Get(key)?.Id;
+        }
 
-        public static void Load(object tree)
+        public int? GetHitType(int key)
+        {
+            return Get(key)?.HitType;
+        }
+
+        public string GetPoly(int key)
+        {
+            return Get(key)?.Poly;
+        }
+
+        public int? GetRadius(int key)
+        {
+            return Get(key)?.Radius;
+        }
+
+        public int? GetHeight(int key)
+        {
+            return Get(key)?.Height;
+        }
+
+        public int[] GetPosOffset(int key)
+        {
+            return Get(key)?.PosOffset;
+        }
+
+        public int? GetAtkPhys(int key)
+        {
+            return Get(key)?.AtkPhys;
+        }
+
+        public int? GetDmgLevel(int key)
+        {
+            return Get(key)?.DmgLevel;
+        }
+
+        public int? GetHitStopTime(int key)
+        {
+            return Get(key)?.HitStopTime;
+        }
+
+        public int? GetEffectId(int key)
+        {
+            return Get(key)?.EffectId;
+        }
+
+        public int Count => _rows.Count;
+
+        public void Load(object tree)
         {
             if (tree == null)
             {
                 return;
             }
+
+            _rows.Clear();
 
             foreach (var kv in (Dictionary<object, object>)tree)
             {

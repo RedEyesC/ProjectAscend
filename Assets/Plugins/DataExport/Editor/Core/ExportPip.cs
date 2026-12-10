@@ -157,6 +157,8 @@ namespace DataExport
             {
                 CSharpExporter.Export(info.Table, info.Datas);
             }
+
+            CSharpExporter.ExportConfigManager(recordsByTables);
         }
     }
 }

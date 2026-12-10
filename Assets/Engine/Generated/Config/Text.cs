@@ -2,6 +2,7 @@
 // 该文件由 DataExport 工具自动生成，请勿手动修改。
 // </auto-generated>
 using System.Collections.Generic;
+using GameFramework.Config;
 
 namespace Generated.Config
 {
@@ -22,28 +23,42 @@ namespace Generated.Config
         }
     }
 
-    public static class TextTable
+    public sealed class TextTable : IConfigTable
     {
-        private static readonly Dictionary<int, Text> _rows = new Dictionary<int, Text>();
+        public string TableName => "Text";
 
-        public static void Add(Text row)
+        private readonly Dictionary<int, Text> _rows = new Dictionary<int, Text>();
+
+        public void Add(Text row)
         {
             _rows[row.Id] = row;
         }
 
-        public static Text Get(int key)
+        public Text Get(int key)
         {
             return _rows.TryGetValue(key, out var row) ? row : null;
         }
 
-        public static int Count => _rows.Count;
+        public int? GetId(int key)
+        {
+            return Get(key)?.Id;
+        }
 
-        public static void Load(object tree)
+        public string GetZh(int key)
+        {
+            return Get(key)?.Zh;
+        }
+
+        public int Count => _rows.Count;
+
+        public void Load(object tree)
         {
             if (tree == null)
             {
                 return;
             }
+
+            _rows.Clear();
 
             foreach (var kv in (Dictionary<object, object>)tree)
             {

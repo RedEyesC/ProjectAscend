@@ -5,8 +5,6 @@ namespace GameFramework.Config
     /// </summary>
     public interface IConfigReader
     {
-        void Load(string[] tableNames);
-
         object GetTable(string tableName);
     }
 }

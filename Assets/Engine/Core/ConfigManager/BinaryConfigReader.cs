@@ -13,26 +13,25 @@ namespace GameFramework.Config
         private const string BundleName = "Config";
         private const int FirstOffset = 6;
 
-        private readonly Dictionary<string, object> _tables = new Dictionary<string, object>();
-
-        public void Load(string[] tableNames)
-        {
-            foreach (var name in tableNames)
-            {
-                var text = AssetManager.GetAssetObjWithType<TextAsset>(BundleName, name, true);
-                if (text == null)
-                {
-                    continue;
-                }
-
-                var buf = new ByteBuffer(text.bytes);
-                _tables[name] = ReadValue(buf, FirstOffset);
-            }
-        }
+        private readonly Dictionary<string, object> _cache = new Dictionary<string, object>();
 
         public object GetTable(string tableName)
         {
-            return _tables.TryGetValue(tableName, out var tree) ? tree : null;
+            if (_cache.TryGetValue(tableName, out var tree))
+            {
+                return tree;
+            }
+
+            var text = AssetManager.GetAssetObjWithType<TextAsset>(BundleName, tableName, true);
+            if (text == null)
+            {
+                return null;
+            }
+
+            var buf = new ByteBuffer(text.bytes);
+            var value = ReadValue(buf, FirstOffset);
+            _cache[tableName] = value;
+            return value;
         }
 
         private static object ReadValue(ByteBuffer buf, int offset)
